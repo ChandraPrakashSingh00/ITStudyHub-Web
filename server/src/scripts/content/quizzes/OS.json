@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Operating Systems Fundamentals Quiz",
+    "description": "Practise processes and threads, CPU scheduling, synchronization, deadlocks, memory management and disk scheduling.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which of these does each thread of a process have its own separate copy of?",
+        "options": [
+          "Code section",
+          "Global variables",
+          "Open files",
+          "Stack"
+        ],
+        "correctAnswer": 3,
+        "explanation": "Threads of one process share the code, data (globals) and open files, but each thread needs its own stack, registers and program counter to run independently."
+      },
+      {
+        "question": "Processes P1, P2 and P3 arrive at time 0 in that order with burst times 24, 3 and 3 ms. What is the average waiting time under FCFS?",
+        "options": [
+          "3 ms",
+          "17 ms",
+          "27 ms",
+          "13 ms"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The waiting times are P1 = 0, P2 = 24 and P3 = 27, so the average is (0 + 24 + 27) / 3 = 17 ms. This is the convoy effect: short jobs wait behind a long one."
+      },
+      {
+        "question": "A program calls fork() three times in a row, with no if-conditions, and then prints \"hello\". How many times is \"hello\" printed?",
+        "options": [
+          "8",
+          "3",
+          "6",
+          "4"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Each fork() doubles the number of processes: 1 becomes 2, then 4, then 8. All 8 processes run the printf, so hello is printed 2³ = 8 times."
+      },
+      {
+        "question": "Which CPU scheduling algorithm can cause starvation of long processes?",
+        "options": [
+          "First-Come, First-Served (FCFS)",
+          "Round Robin (RR)",
+          "Shortest Job First (SJF)",
+          "Multilevel feedback queue with aging"
+        ],
+        "correctAnswer": 2,
+        "explanation": "If short jobs keep arriving, SJF keeps choosing them and a long job may never run. FCFS and RR serve everyone in turn, and aging exists specifically to prevent starvation."
+      },
+      {
+        "question": "A counting semaphore S is initialised to 7. Then 20 wait (P) operations and 15 signal (V) operations are performed. What is the final value of S?",
+        "options": [
+          "2",
+          "12",
+          "-8",
+          "22"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Each wait decrements S and each signal increments it, so the final value is 7 - 20 + 15 = 2."
+      },
+      {
+        "question": "What is the Banker's algorithm used for?",
+        "options": [
+          "Deadlock prevention by breaking the hold-and-wait condition",
+          "Detecting a deadlock after it has occurred",
+          "Recovering from a deadlock by terminating processes",
+          "Deadlock avoidance"
+        ],
+        "correctAnswer": 3,
+        "explanation": "The Banker's algorithm grants a request only if the system stays in a safe state afterwards, which is deadlock avoidance. It does not remove any Coffman condition and does not detect existing deadlocks."
+      },
+      {
+        "question": "In which page replacement algorithm can Belady's anomaly occur?",
+        "options": [
+          "LRU",
+          "FIFO",
+          "Optimal",
+          "Any stack algorithm"
+        ],
+        "correctAnswer": 1,
+        "explanation": "With FIFO, adding frames can increase page faults: for the string 1 2 3 4 1 2 5 1 2 3 4 5 it gives 9 faults with 3 frames and 10 with 4. LRU and Optimal are stack algorithms and never show the anomaly."
+      },
+      {
+        "question": "A system uses 32-bit logical addresses and 4 KB pages. How many bits of the logical address form the page number?",
+        "options": [
+          "12",
+          "32",
+          "20",
+          "22"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A 4 KB page is 2¹² bytes, so the offset needs 12 bits. The remaining 32 - 12 = 20 bits form the page number."
+      },
+      {
+        "question": "What is thrashing?",
+        "options": [
+          "A process waiting forever for a resource held by another process",
+          "The system spending more time paging than executing processes",
+          "Two processes updating a shared variable at the same time",
+          "The disk head moving back and forth between the two ends of the disk"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Thrashing happens when processes do not have enough frames for their working sets, so page faults keep occurring and CPU utilisation collapses."
+      },
+      {
+        "question": "Which disk scheduling algorithm always serves the pending request closest to the current head position?",
+        "options": [
+          "SSTF",
+          "SCAN",
+          "C-LOOK",
+          "FCFS"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Shortest Seek Time First picks the request with the smallest seek distance. It reduces head movement but can starve requests far from the head."
+      }
+    ]
+  }
+]

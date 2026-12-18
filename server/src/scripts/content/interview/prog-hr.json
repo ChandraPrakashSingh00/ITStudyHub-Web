@@ -1,0 +1,144 @@
+[
+  {
+    "question": "What is the difference between an abstract class and an interface in Java? When would you use each?",
+    "topic": "programming",
+    "difficulty": "medium",
+    "tags": [
+      "java",
+      "oop",
+      "interface",
+      "abstract-class"
+    ],
+    "answer": "| | Abstract class | Interface |\n|---|---|---|\n| Keyword | `abstract class`, used with `extends` | `interface`, used with `implements` |\n| Methods | Abstract and concrete methods | Abstract methods, plus `default`, `static` (Java 8) and `private` (Java 9) methods |\n| Fields | Any kind of instance or static fields | Only `public static final` constants |\n| Constructors | Yes | No |\n| Inheritance | A class can extend only **one** | A class can implement **many** |\n\n```java\nabstract class Animal {\n    String name;\n    Animal(String name) { this.name = name; }\n    abstract String sound();\n    void speak() { System.out.println(name + \" says \" + sound()); }\n}\n\ninterface Pet {\n    default String owner() { return \"unknown\"; }\n}\n\nclass Dog extends Animal implements Pet {\n    Dog() { super(\"Dog\"); }\n    String sound() { return \"Woof\"; }\n}\n```\n\n**When to use:**\n- Use an **abstract class** when closely related classes share state and code (an IS-A family such as `Animal` → `Dog`, `Cat`).\n- Use an **interface** to describe a capability that unrelated classes can share (`Comparable`, `Runnable`), or when a class needs several types at once."
+  },
+  {
+    "question": "What is the difference between final, finally and finalize in Java?",
+    "topic": "programming",
+    "difficulty": "easy",
+    "tags": [
+      "java",
+      "keywords",
+      "exceptions"
+    ],
+    "answer": "They only sound alike; they are unrelated.\n\n- **final** is a **keyword**. A `final` variable can be assigned only once (a constant), a `final` method cannot be overridden, and a `final` class cannot be extended (for example, `String`).\n- **finally** is a **block** used with `try`. It always runs, whether an exception is thrown or not, so it is used for clean-up such as closing files or connections.\n- **finalize()** is a **method** of `Object` that the garbage collector could call before reclaiming an object. It is unreliable (there is no guarantee when, or whether, it runs), was deprecated in Java 9, and has been deprecated for removal since Java 18. Use try-with-resources instead.\n\n```java\nfinal int MAX = 3;            // final variable\ntry {\n    System.out.println(10 / 0);\n} catch (ArithmeticException e) {\n    System.out.println(\"Caught\");\n} finally {\n    System.out.println(\"Always runs\");\n}\n```\n\nOutput:\n\n```text\nCaught\nAlways runs\n```"
+  },
+  {
+    "question": "How does HashMap work internally in Java?",
+    "topic": "programming",
+    "difficulty": "hard",
+    "tags": [
+      "java",
+      "collections",
+      "hashmap",
+      "hashing"
+    ],
+    "answer": "A `HashMap` stores entries in an **array of buckets**. Each bucket holds the nodes (key, value, hash, next) whose keys map to that index.\n\n**put(key, value):**\n1. Call `key.hashCode()` and spread the bits (`h ^ (h >>> 16)`) to reduce collisions.\n2. Find the bucket index: `(n - 1) & hash`, where `n` is the table size (always a power of 2).\n3. If the bucket is empty, store a new node. If not, walk the bucket: if a node has the same hash **and** `equals()` returns true, replace its value; otherwise add a new node (a **collision**).\n\n**get(key)** repeats steps 1 and 2 and then compares nodes in that bucket using `equals()`.\n\n**Other key facts:**\n- Default capacity is **16** and load factor is **0.75**. When the number of entries exceeds capacity × load factor (12 by default), the table **doubles** and entries are redistributed (rehashing).\n- Since Java 8, a bucket's linked list turns into a **red-black tree** when it grows beyond 8 nodes (and the table has at least 64 buckets), so the worst case improves from O(n) to O(log n).\n- Average time for `get` and `put` is **O(1)**.\n- One `null` key is allowed; it is stored in bucket 0.\n- Not thread-safe; use `ConcurrentHashMap` for concurrent access.\n\nThis is why a key class must override **both** `equals()` and `hashCode()` consistently, and keys should be immutable."
+  },
+  {
+    "question": "What is the difference between malloc() and calloc() in C?",
+    "topic": "programming",
+    "difficulty": "easy",
+    "tags": [
+      "c",
+      "memory",
+      "pointers"
+    ],
+    "answer": "Both allocate memory on the **heap** at run time, are declared in `stdlib.h`, and return a `void *` (or `NULL` if memory is not available).\n\n| | malloc() | calloc() |\n|---|---|---|\n| Syntax | `malloc(total_bytes)` | `calloc(count, size_of_each)` |\n| Arguments | One | Two |\n| Initial value | Garbage (uninitialised) | All bytes set to **zero** |\n| Speed | Slightly faster | Slightly slower (it clears memory) |\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *a = malloc(5 * sizeof(int));   /* contents unknown */\n    int *b = calloc(5, sizeof(int));    /* all zeros */\n    if (a == NULL || b == NULL) {\n        free(a);\n        free(b);\n        return 1;\n    }\n    printf(\"%d\\n\", b[2]);               /* prints 0 */\n    free(a);\n    free(b);\n    return 0;\n}\n```\n\nAlways check the result for `NULL`, release memory with `free()` when done, and use `realloc()` to resize a block. Forgetting `free()` causes a **memory leak**."
+  },
+  {
+    "question": "What is a pointer in C? Explain NULL, void, wild and dangling pointers.",
+    "topic": "programming",
+    "difficulty": "medium",
+    "tags": [
+      "c",
+      "pointers",
+      "memory"
+    ],
+    "answer": "A **pointer** is a variable that stores the **memory address** of another variable. `&x` gives the address of `x`, and `*p` gives the value at the address stored in `p`.\n\n```c\nint x = 10;\nint *p = &x;    /* p holds the address of x */\n*p = 20;        /* x is now 20 */\n```\n\n**Special kinds of pointers:**\n- **NULL pointer**: points to nothing (`int *p = NULL;`). Check for `NULL` before dereferencing; `malloc()` and `fopen()` return `NULL` on failure.\n- **void pointer** (`void *`): a generic pointer that can hold the address of any type. It must be cast to a real type before dereferencing.\n- **Wild pointer**: a pointer that was declared but never initialised, so it holds a garbage address. Using it is undefined behaviour.\n- **Dangling pointer**: a pointer to memory that is no longer valid, for example after `free()` or when a function returns the address of its local variable.\n\n```c\nint *d = malloc(sizeof(int));\nfree(d);        /* d is now dangling */\nd = NULL;       /* fix: reset it */\n```\n\n**Good habits:** initialise every pointer (to `NULL` if nothing else), set it to `NULL` after `free()`, and never return the address of a local variable."
+  },
+  {
+    "question": "What is the difference between a list and a tuple in Python?",
+    "topic": "programming",
+    "difficulty": "easy",
+    "tags": [
+      "python",
+      "data-structures"
+    ],
+    "answer": "| | List | Tuple |\n|---|---|---|\n| Syntax | `[1, 2, 3]` | `(1, 2, 3)` |\n| Mutable? | **Yes**: items can be added, removed or changed | **No**: fixed after creation |\n| Methods | Many (`append`, `insert`, `remove`, `sort`...) | Only `count()` and `index()` |\n| Speed and memory | Slightly slower, uses more memory | Slightly faster, uses less memory |\n| Dictionary key | Not allowed (unhashable) | Allowed if all its items are hashable |\n\n```python\nmarks = [70, 85]\nmarks.append(90)          # fine\npoint = (3, 4)\n# point[0] = 5            # TypeError: 'tuple' object does not support item assignment\nlocations = {point: \"A\"}  # tuple used as a dictionary key\nprint(marks, locations)\n```\n\nOutput:\n\n```text\n[70, 85, 90] {(3, 4): 'A'}\n```\n\n**Use a list** for a collection that changes, such as a list of students. **Use a tuple** for fixed records, such as coordinates or a date, and when a function returns several values (`return min_val, max_val`). Remember that a one-item tuple needs a comma: `(5,)`."
+  },
+  {
+    "question": "What is the difference between a shallow copy and a deep copy in Python?",
+    "topic": "programming",
+    "difficulty": "medium",
+    "tags": [
+      "python",
+      "copy",
+      "memory"
+    ],
+    "answer": "- **Assignment** (`b = a`) copies nothing: both names refer to the same object.\n- A **shallow copy** creates a new outer object, but the items inside are still **shared** references. Ways to make one: `copy.copy(a)`, `a.copy()`, `list(a)` or `a[:]`.\n- A **deep copy** (`copy.deepcopy(a)`) creates a new outer object **and** recursively copies every nested object, so nothing is shared.\n\n```python\nimport copy\n\na = [1, [2, 3]]\nshallow = copy.copy(a)\ndeep = copy.deepcopy(a)\n\na[1].append(4)      # change the inner list\na[0] = 100          # change the outer list\n\nprint(a)\nprint(shallow)\nprint(deep)\n```\n\nOutput:\n\n```text\n[100, [2, 3, 4]]\n[1, [2, 3, 4]]\n[1, [2, 3]]\n```\n\nThe shallow copy did not see `a[0] = 100` (its outer list is separate), but it did see the change to the shared inner list. The deep copy is fully independent.\n\nFor flat lists of numbers or strings a shallow copy is enough. Use a deep copy when the object contains nested mutable objects (lists of lists, dictionaries of lists) that you will change."
+  },
+  {
+    "question": "Why should we hire you?",
+    "topic": "hr",
+    "difficulty": "easy",
+    "tags": [
+      "hr",
+      "fresher"
+    ],
+    "answer": "The interviewer wants to know whether you understand the role and can show, briefly, that you fit it. Keep it to about one minute.\n\n**Structure:**\n1. **Match**: name two or three skills from the job description that you actually have.\n2. **Proof**: back each one with a short example from a project, internship or college activity.\n3. **Attitude**: show willingness to learn and how you will add value.\n\n**Sample answer (adapt it to yourself):**\n\n\"This role needs good Java and SQL basics and the ability to learn quickly. In my final-year project I built a library management system in Java with a MySQL database and handled the database design myself. During a one-month internship I had to learn Git and REST APIs in the first week, and I was able to fix small bugs by the second week. I may not have industry experience yet, but I learn fast, I take ownership of my work and I am ready to put in the effort to become productive for the team quickly.\"\n\n**Avoid:** comparing yourself with other candidates, generic claims with no example (\"I am hard-working and honest\"), and sounding desperate."
+  },
+  {
+    "question": "Where do you see yourself in five years?",
+    "topic": "hr",
+    "difficulty": "easy",
+    "tags": [
+      "hr",
+      "career-goals"
+    ],
+    "answer": "The interviewer is checking whether your goals are realistic, whether they match this career path, and whether you are likely to stay and grow.\n\n**Structure:**\n1. **Short term (1–2 years)**: learn the technology and processes, become a reliable team member.\n2. **Medium term (3–5 years)**: take more responsibility, become strong in one area, and help newer team members.\n3. **Link to the company**: show that you want to grow along with the organisation.\n\n**Sample answer (adapt it to yourself):**\n\n\"In the first couple of years I want to build a strong base in software development, understand how real projects are designed, tested and deployed, and become someone the team can depend on. In five years I see myself as a skilled developer who owns larger modules, has gone deeper in an area like backend development or cloud, and helps guide new joiners. I would like to achieve this growth within the organisation, as the role develops.\"\n\n**Avoid:** \"I want your job\", \"I will be doing an MBA abroad\", \"I have not thought about it\", or naming a completely different career."
+  },
+  {
+    "question": "Why do you want to join our company?",
+    "topic": "hr",
+    "difficulty": "easy",
+    "tags": [
+      "hr",
+      "company-research"
+    ],
+    "answer": "This question tests whether you have researched the company or are applying everywhere without thought.\n\n**Before the interview, find out:** what the company builds or which services it provides, its main domains or clients, its technologies, its training programme for freshers, and any recent news.\n\n**Structure:**\n1. **What you know**: one or two specific facts about the company.\n2. **Why it attracts you**: connect those facts to your interests.\n3. **What you bring**: one line on how your skills fit.\n\n**Sample answer (adapt it with real facts about the company):**\n\n\"I read that your company works on digital banking and cloud projects for large clients, and that freshers go through a structured training programme before joining projects. I am interested in backend development and have built small projects using Java and SQL, so working on large, real systems would help me grow fast. I also like that your teams use modern tools such as cloud platforms, which I have started learning on my own. I believe I can learn a lot here and contribute well in return.\"\n\n**Avoid:** answers only about salary, location or brand name, and facts you are not sure about."
+  },
+  {
+    "question": "Tell me about a time you faced a challenge or conflict in a team project. How did you handle it?",
+    "topic": "hr",
+    "difficulty": "medium",
+    "tags": [
+      "hr",
+      "behavioural",
+      "teamwork",
+      "star"
+    ],
+    "answer": "This is a behavioural question. Use the **STAR** method and keep the focus on **your** actions.\n\n- **S**ituation: the context, in one or two lines.\n- **T**ask: what you were responsible for.\n- **A**ction: the specific steps **you** took.\n- **R**esult: the outcome, and what you learned.\n\n**Sample answer (adapt it to a real experience):**\n\n- **Situation**: \"In our final-year project, a team of four, one member kept missing deadlines, and two weeks before the review the backend was still incomplete.\"\n- **Task**: \"I was handling the database, and I needed the APIs to be ready to test my part.\"\n- **Action**: \"Instead of complaining to our guide, I spoke to him privately. He was struggling with Spring Boot and hesitated to ask for help. We split his module into smaller tasks, I paired with him for two evenings, and we started a short daily check-in for the whole team.\"\n- **Result**: \"We finished the backend three days before the review and the demo went well. I learned that a conflict often hides a real problem, and that talking early works better than blaming.\"\n\n**Avoid:** blaming others, stories where you did nothing, or saying you have never faced any conflict."
+  },
+  {
+    "question": "How do you handle pressure and tight deadlines?",
+    "topic": "hr",
+    "difficulty": "medium",
+    "tags": [
+      "hr",
+      "time-management",
+      "stress"
+    ],
+    "answer": "IT work often involves deadlines and urgent issues, so the interviewer wants to see a calm, organised method backed by a real example.\n\n**Structure:**\n1. **Your method**: break work into smaller tasks, prioritise what matters most, communicate early if something is at risk.\n2. **An example**: one short situation where you used this method.\n3. **The result** and what you learned.\n\n**Sample answer (adapt it to yourself):**\n\n\"I handle pressure by planning instead of panicking. I first list everything that needs to be done, decide what is most important, and break big tasks into small parts with time limits. If I see that something may be late, I tell the people involved early rather than at the last minute. For example, in my sixth semester our mini-project demo and two internal exams fell in the same week. I made a day-wise plan, finished the core features of the project first, kept two hours every evening for revision, and left the extra features for later. We gave a working demo and I did well in both exams. It taught me that a clear plan reduces most of the stress.\"\n\n**Avoid:** \"I never feel pressure\", or \"I work best at the last minute\"."
+  },
+  {
+    "question": "What are your salary expectations as a fresher?",
+    "topic": "hr",
+    "difficulty": "hard",
+    "tags": [
+      "hr",
+      "salary",
+      "negotiation"
+    ],
+    "answer": "For freshers, many companies have a fixed package for the role, so the interviewer mainly wants to see that you are realistic and that money is not your only motivation.\n\n**Before the interview:** find out the usual fresher package for this role and company type from the job posting, your placement cell, seniors or trusted salary websites.\n\n**Structure:**\n1. Show that **learning and the role** matter most to you.\n2. If the package is already published, say that it is acceptable to you.\n3. If you must give a figure, give a **researched range**, not a single number, and stay open.\n\n**Sample answers (adapt them to the situation):**\n\n- When the package is already announced: \"As a fresher, my main focus is learning and building a strong career. I am comfortable with the package offered for this role.\"\n- When asked for a number: \"Based on what I have learned about similar fresher roles, I understand the range is around X to Y lakh per annum. I am flexible within that range, and I would value the training and growth opportunities here as much as the salary.\"\n\n**Avoid:** quoting an unrealistic figure, saying \"anything is fine\" (it sounds unprepared), or bringing up salary yourself before the interviewer does."
+  }
+]

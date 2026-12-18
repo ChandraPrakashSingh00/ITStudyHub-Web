@@ -1,0 +1,92 @@
+[
+  {
+    "question": "Explain the CSS box model. What changes when you use box-sizing: border-box?",
+    "answer": "Every element is drawn as a rectangular box with four layers, from the inside out:\n\n1. **Content**: the text or image, sized by `width` and `height`.\n2. **Padding**: space inside the border; it shows the element's background.\n3. **Border**: the line around the padding.\n4. **Margin**: transparent space outside the border that separates the box from its neighbours.\n\nWith the default `box-sizing: content-box`, `width` applies to the content only, so padding and border are **added** to it. With `border-box`, `width` **includes** padding and border, and the content area shrinks instead.\n\n```css\n.card { width: 300px; padding: 20px; border: 2px solid #333; }\n/* content-box: 300 + 40 + 4 = 344px wide */\n/* border-box:  300px wide, content area is 256px */\n```\n\n`border-box` makes layouts predictable (two 50% columns with padding still fit in one row), so most projects apply it globally:\n\n```css\n*, *::before, *::after { box-sizing: border-box; }\n```\n\nA related point interviewers like: the vertical margins of adjacent block elements **collapse** into one margin equal to the larger value, but margins of flex and grid items do not.",
+    "topic": "web",
+    "difficulty": "easy",
+    "tags": [
+      "css",
+      "box-model",
+      "layout"
+    ]
+  },
+  {
+    "question": "What is the difference between == and === in JavaScript?",
+    "answer": "- `==` (**loose equality**) converts the operands to a common type before comparing. This automatic conversion is called **type coercion**.\n- `===` (**strict equality**) compares both type and value, with no conversion.\n\n```js\n'5' == 5            // true: the string is converted to a number\n'5' === 5           // false: different types\n0 == false          // true\n'' == 0             // true\nnull == undefined   // true\nnull === undefined  // false\nNaN === NaN         // false: use Number.isNaN(value)\n```\n\nFor objects and arrays, both operators compare **references**, not contents: `{} === {}` is `false` because they are two different objects.\n\nThe coercion rules of `==` are hard to remember and cause subtle bugs, so the usual rule is to **always use `===` and `!==`**. Linters such as ESLint have a rule (`eqeqeq`) to enforce this. A common deliberate exception is `value == null`, which checks for both `null` and `undefined` in one comparison.",
+    "topic": "web",
+    "difficulty": "easy",
+    "tags": [
+      "javascript",
+      "equality",
+      "type-coercion"
+    ]
+  },
+  {
+    "question": "What is a closure in JavaScript? Give a practical example of where closures are used.",
+    "answer": "A **closure** is a function together with the variables of the scope in which it was created. Because JavaScript uses lexical scope, an inner function keeps access to its outer function's variables even after the outer function has returned.\n\n```js\nfunction makeCounter() {\n  let count = 0;              // private: only the inner functions can reach it\n  return {\n    increment: () => ++count,\n    reset: () => { count = 0; },\n  };\n}\n\nconst counter = makeCounter();\ncounter.increment();  // 1\ncounter.increment();  // 2\ncounter.count;        // undefined\n```\n\n**Practical uses:**\n\n- **Data privacy**: hiding state, as above (the module pattern).\n- **Function factories**: `const double = multiplier(2);` returns a function that remembers `2`.\n- **Callbacks and event handlers** that remember values, for example in `setTimeout` or `addEventListener`.\n- **Memoisation**: a function that keeps a private cache of earlier results.\n- **React hooks**: event handlers close over the state of the render that created them, which explains \"stale closure\" bugs.\n\nClassic follow-up: a `for` loop with `var` and `setTimeout` prints the final value every time because all callbacks share one variable; `let` creates a new binding for each iteration.",
+    "topic": "web",
+    "difficulty": "medium",
+    "tags": [
+      "javascript",
+      "closures",
+      "scope"
+    ]
+  },
+  {
+    "question": "Explain the JavaScript event loop. Why does a promise callback run before a setTimeout(fn, 0) callback?",
+    "answer": "JavaScript runs on **one thread** with one **call stack**. Slow work such as timers, network requests and file I/O is handled by the browser (Web APIs) or by Node.js (libuv). When that work finishes, its callback is placed in a queue:\n\n- **Task (macrotask) queue**: `setTimeout`, `setInterval`, I/O and UI events.\n- **Microtask queue**: promise reactions (`then`, `catch`, `finally`, code after `await`) and `queueMicrotask`.\n\nThe **event loop** waits until the call stack is empty, then runs **all** pending microtasks, then takes **one** task, then drains the microtasks again, and so on. Browsers may render between tasks.\n\n```js\nconsole.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('4');\n// Output: 1, 4, 3, 2\n```\n\nThe synchronous lines run first. When the script finishes, the microtask queue is emptied (prints 3) before the event loop picks the timer task (prints 2). `setTimeout(fn, 0)` means \"in a later task, after at least 0 ms\", not \"immediately\".\n\nConsequences: long synchronous code blocks everything, including clicks and rendering, and an endless chain of microtasks can starve timers. In Node.js, `process.nextTick` callbacks form an even higher-priority queue.",
+    "topic": "web",
+    "difficulty": "hard",
+    "tags": [
+      "javascript",
+      "event-loop",
+      "async",
+      "promises"
+    ]
+  },
+  {
+    "question": "How does the dependency array of useEffect work in React, and why do effects need cleanup functions?",
+    "answer": "`useEffect(setup, dependencies)` runs side effects (timers, subscriptions, fetching, manual DOM work) **after** React has updated the screen.\n\n| Dependencies | When the effect runs |\n|---|---|\n| Omitted | After every render |\n| `[]` | Only after the first render (mount) |\n| `[a, b]` | After the first render and whenever `a` or `b` changes (compared with `Object.is`) |\n\nEvery reactive value used inside the effect (props, state, functions declared in the component) must be listed; otherwise the effect keeps reading **stale** values. The `react-hooks/exhaustive-deps` lint rule checks this.\n\nThe setup function may **return a cleanup function**. React calls it before re-running the effect with new dependencies and when the component unmounts. Without cleanup you get memory leaks, duplicate listeners, or state updates from old requests.\n\n```jsx\nuseEffect(() => {\n  const id = setInterval(() => setSeconds((s) => s + 1), 1000);\n  return () => clearInterval(id); // stop the timer on unmount\n}, []);\n```\n\nIn development, **StrictMode** runs setup, cleanup and setup again on mount to expose missing cleanup. Also remember that you often do not need an effect: compute derived values during render and handle user actions in event handlers.",
+    "topic": "web",
+    "difficulty": "medium",
+    "tags": [
+      "react",
+      "hooks",
+      "useeffect"
+    ]
+  },
+  {
+    "question": "What is middleware in Express.js, and how does next() work?",
+    "answer": "**Middleware** is a function with the signature `(req, res, next)` that runs during the request–response cycle. Middleware runs in the **order it is registered**, and each one can:\n\n1. Run any code (logging, timing).\n2. Read or change `req` and `res` (for example, attach `req.user`).\n3. End the cycle by sending a response.\n4. Call `next()` to hand control to the next middleware or route handler.\n\n```js\nfunction requireLogin(req, res, next) {\n  if (!req.get('Authorization')) {\n    return res.status(401).json({ error: 'Login required' });\n  }\n  next(); // continue to the route handler\n}\n\napp.use(express.json());                        // built-in middleware for every request\napp.get('/api/profile', requireLogin, (req, res) => {\n  res.json({ ok: true });\n});\n```\n\n- `next()` moves to the next matching middleware or route.\n- `next(err)` skips normal middleware and jumps to **error-handling middleware**, which has four parameters `(err, req, res, next)`.\n- If a middleware neither responds nor calls `next()`, the request hangs.\n\nIn Express 5, errors thrown in `async` middleware and handlers are forwarded to the error handler automatically. Common middleware: `express.json()`, `express.static()`, `cors()`, `helmet()`, loggers and authentication checks.",
+    "topic": "web",
+    "difficulty": "medium",
+    "tags": [
+      "nodejs",
+      "express",
+      "middleware"
+    ]
+  },
+  {
+    "question": "What makes an API RESTful? Explain the difference between PUT and PATCH.",
+    "answer": "**REST** (Representational State Transfer) is an architectural style for web APIs. In practice a RESTful API:\n\n- Exposes **resources** at noun-based URLs: `/api/orders`, `/api/orders/15`.\n- Uses **HTTP methods** as the verbs: GET reads, POST creates, PUT replaces, PATCH partially updates, DELETE removes.\n- Is **stateless**: every request carries what the server needs (such as a token); no client session is kept between requests.\n- Returns representations, usually **JSON**, with meaningful **status codes** (200, 201, 204, 400, 401, 404).\n- Keeps a **uniform, predictable interface**, separates client and server, and allows responses to be cached.\n\n**PUT vs PATCH**\n\n| | PUT | PATCH |\n|---|---|---|\n| Body contains | The complete resource | Only the fields to change |\n| Fields not sent | Replaced or removed | Left unchanged |\n| Idempotent | Yes | Not guaranteed |\n\n```text\nPUT   /api/users/7   {\"name\": \"Asha\", \"email\": \"asha@example.com\", \"city\": \"Pune\"}\nPATCH /api/users/7   {\"city\": \"Pune\"}\n```\n\n**Idempotent** means repeating the same request leaves the server in the same state as sending it once. GET, PUT and DELETE are idempotent; POST is not, because each call creates a new resource.",
+    "topic": "web",
+    "difficulty": "medium",
+    "tags": [
+      "rest",
+      "api",
+      "http"
+    ]
+  },
+  {
+    "question": "What is CORS? Why does the browser block some API calls from a React app, and how do you fix it in an Express API?",
+    "answer": "**CORS (Cross-Origin Resource Sharing)** is a browser mechanism that safely relaxes the **same-origin policy**. An **origin** is the combination of scheme, host and port, so `http://localhost:5173` (a Vite app) and `http://localhost:5000` (an Express API) are **different origins**.\n\nBy default, JavaScript in the page may *send* a cross-origin request, but the browser does not let it *read* the response unless the server allows that origin with a header such as:\n\n```text\nAccess-Control-Allow-Origin: http://localhost:5173\n```\n\nFor requests that are not \"simple\" (for example `PUT` or `DELETE`, a JSON `Content-Type`, or an `Authorization` header), the browser first sends a **preflight** `OPTIONS` request to ask which methods and headers are allowed. The real request is sent only if the answer permits it.\n\nFix it on the **server**, not in React:\n\n```js\nimport cors from 'cors';\n\napp.use(cors({\n  origin: ['http://localhost:5173', 'https://app.example.com'],\n  credentials: true, // only needed if you send cookies\n}));\n```\n\nKey points:\n\n- CORS is enforced only by **browsers**. Postman and curl ignore it, which is why an API can \"work in Postman\" but fail in the app.\n- Avoid `origin: '*'` for private APIs; it is not allowed at all together with credentials (cookies).\n- In development, the Vite dev server proxy can also make the API look like the same origin.\n- CORS is not authentication: it does not stop servers or scripts outside a browser from calling your API.",
+    "topic": "web",
+    "difficulty": "hard",
+    "tags": [
+      "http",
+      "cors",
+      "security",
+      "express"
+    ]
+  }
+]

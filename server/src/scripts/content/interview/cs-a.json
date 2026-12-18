@@ -1,0 +1,143 @@
+[
+  {
+    "topic": "dsa",
+    "difficulty": "easy",
+    "tags": [
+      "linked-list",
+      "pointers"
+    ],
+    "question": "How do you reverse a singly linked list?",
+    "answer": "Reverse the links one node at a time using three pointers: `prev`, `curr` and `next`.\n\n1. Start with `prev = None` and `curr = head`.\n2. Save `next = curr.next`, point `curr.next` back to `prev`, then move `prev` and `curr` one step forward.\n3. When `curr` becomes None, `prev` is the new head.\n\n```python\ndef reverse(head):\n    prev, curr = None, head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev, curr = curr, nxt\n    return prev\n```\n\n- Time: **O(n)**, because each node is visited once.\n- Space: **O(1)** for this iterative version. A recursive version is shorter but uses O(n) stack space.\n\nInterviewers often follow up with \"reverse the list in groups of k\" or \"check whether a linked list is a palindrome\", which reuse the same idea."
+  },
+  {
+    "topic": "dsa",
+    "difficulty": "easy",
+    "tags": [
+      "graphs",
+      "bfs",
+      "dfs"
+    ],
+    "question": "What is the difference between BFS and DFS? When would you use each?",
+    "answer": "| | BFS (breadth-first search) | DFS (depth-first search) |\n|---|---|---|\n| Order | Level by level from the start vertex | Goes as deep as possible, then backtracks |\n| Data structure | Queue | Stack or recursion |\n| Shortest path | Yes: fewest edges in an unweighted graph | No |\n| Memory | Grows with the width of the graph | Grows with the depth of the graph |\n| Time | O(V + E) with an adjacency list | O(V + E) with an adjacency list |\n\n**Use BFS** for the shortest path in an unweighted graph, level-order traversal of a tree, or finding the nearest node with some property (for example, the minimum number of moves in a puzzle).\n\n**Use DFS** for cycle detection, topological sorting, finding connected components, solving mazes and puzzles with backtracking, and checking whether any path exists.\n\nBoth must mark vertices as visited; otherwise they loop forever on graphs with cycles."
+  },
+  {
+    "topic": "dsa",
+    "difficulty": "medium",
+    "tags": [
+      "hashing",
+      "hash-table"
+    ],
+    "question": "What is hashing? How are collisions handled in a hash table?",
+    "answer": "**Hashing** maps a key to an array index using a **hash function**, for example `h(k) = k mod m`. It gives **O(1) average** time for insert, search and delete, which is why hash maps (Python `dict`, Java `HashMap`) are used everywhere.\n\nA **collision** happens when two keys get the same index. There are two main fixes:\n\n1. **Separate chaining**: each slot keeps a linked list (or a tree) of all keys that land there. It is simple, and the table never becomes completely full.\n2. **Open addressing**: every key is stored inside the array itself, and on a collision we probe for another free slot.\n   - Linear probing: try h + 1, h + 2, ... (suffers from clustering)\n   - Quadratic probing: try h + 1², h + 2², ...\n   - Double hashing: the step size comes from a second hash function\n\nPerformance depends on the **load factor** α = n / m. When it gets too high (Java's HashMap resizes at 0.75 by default), the table is **resized** and every key is rehashed. With a poor hash function and many collisions, operations degrade to O(n) in the worst case."
+  },
+  {
+    "topic": "dsa",
+    "difficulty": "medium",
+    "tags": [
+      "linked-list",
+      "two-pointers",
+      "floyd"
+    ],
+    "question": "How do you detect a cycle in a linked list?",
+    "answer": "Use **Floyd's cycle detection algorithm** (tortoise and hare). Move a `slow` pointer one step and a `fast` pointer two steps at a time. If there is a cycle, `fast` eventually catches up with `slow` inside the loop; if there is no cycle, `fast` reaches the end of the list.\n\n```python\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n```\n\n- Time: **O(n)**. Space: **O(1)**.\n- A simpler alternative stores every visited node in a hash set and checks for repeats, but it needs O(n) extra space.\n\n**Follow-up: where does the cycle start?** After the pointers meet, move one pointer back to the head and advance both one step at a time. The node where they meet again is the first node of the cycle."
+  },
+  {
+    "topic": "dsa",
+    "difficulty": "medium",
+    "tags": [
+      "sorting",
+      "merge-sort",
+      "quick-sort"
+    ],
+    "question": "Compare merge sort and quick sort. Which one would you choose and why?",
+    "answer": "| | Merge sort | Quick sort |\n|---|---|---|\n| Idea | Split in half, sort both halves, merge them | Partition around a pivot, sort both sides |\n| Best and average time | O(n log n) | O(n log n) |\n| Worst-case time | O(n log n) | O(n²), when the pivot is always the smallest or largest element |\n| Extra space | O(n) for merging arrays | O(log n) recursion stack on average |\n| Stable | Yes | No (the usual in-place version) |\n| In-place | No (for arrays) | Yes |\n\n**Choose quick sort** for sorting arrays in memory when average speed matters. It is in-place and cache-friendly, and a random or median-of-three pivot makes the worst case very unlikely.\n\n**Choose merge sort** when you need a stable sort or a guaranteed O(n log n), for sorting linked lists (it needs no random access and no extra array), and for external sorting of data too large to fit in memory.\n\nReal libraries mix both ideas: Java sorts primitive arrays with a dual-pivot quick sort and object arrays with TimSort, a merge-sort hybrid. Python's built-in sort is also TimSort-based."
+  },
+  {
+    "topic": "dsa",
+    "difficulty": "hard",
+    "tags": [
+      "dynamic-programming",
+      "recursion",
+      "memoization"
+    ],
+    "question": "What is dynamic programming? How is it different from divide and conquer?",
+    "answer": "**Dynamic programming (DP)** solves a problem by breaking it into subproblems, solving each subproblem **once** and storing its answer for reuse. It applies when the problem has:\n\n1. **Optimal substructure**: the best answer can be built from the best answers to subproblems.\n2. **Overlapping subproblems**: the same subproblems are needed again and again.\n\n**Divide and conquer** (merge sort, binary search) also splits a problem, but its subproblems are **independent**, so there is nothing to reuse.\n\nThere are two ways to write DP:\n\n- **Memoization (top-down)**: write the recursion and cache each result.\n- **Tabulation (bottom-up)**: fill a table starting from the smallest subproblems.\n\n```python\nfrom functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef ways(n):            # ways to climb n stairs taking 1 or 2 steps at a time\n    if n <= 1:\n        return 1\n    return ways(n - 1) + ways(n - 2)\n```\n\nWithout the cache this takes exponential time; with it, O(n). Classic DP problems include 0/1 knapsack, longest common subsequence, edit distance, coin change and matrix chain multiplication.\n\n**Interview tip:** define the state (what `dp[i]` means), write the recurrence, set the base cases, and then decide the order in which to fill the table."
+  },
+  {
+    "topic": "dsa",
+    "difficulty": "hard",
+    "tags": [
+      "lru-cache",
+      "design",
+      "hash-map",
+      "linked-list"
+    ],
+    "question": "How would you design an LRU cache that supports get and put in O(1) time?",
+    "answer": "An **LRU (least recently used) cache** holds at most `capacity` items and, when it is full, evicts the item that was used least recently. Combine two structures:\n\n- A **hash map** from key to node, for O(1) lookup.\n- A **doubly linked list** ordered by recent use: most recently used at the head, least recently used at the tail. A doubly linked list can unlink any node in O(1).\n\n**get(key)**: if the key is missing, return -1; otherwise move its node to the head and return the value.\n\n**put(key, value)**: if the key exists, update it and move it to the head. Otherwise add a new node at the head, and if the size now exceeds the capacity, remove the tail node and delete its key from the map.\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.cap, self.data = capacity, OrderedDict()\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        self.data.move_to_end(key)          # mark as most recently used\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data[key] = value\n        self.data.move_to_end(key)\n        if len(self.data) > self.cap:\n            self.data.popitem(last=False)   # evict the least recently used\n```\n\n`OrderedDict` is itself a hash map plus a doubly linked list. Be ready to build the list by hand with dummy head and tail nodes. In Java, a `LinkedHashMap` in access order does the same job."
+  },
+  {
+    "topic": "database",
+    "difficulty": "easy",
+    "tags": [
+      "keys",
+      "relational-model",
+      "dbms"
+    ],
+    "question": "What are the different types of keys in a relational database?",
+    "answer": "Take STUDENT(roll_no, email, name, dept_id), where roll_no and email are both unique.\n\n- **Super key**: any set of columns that uniquely identifies a row: {roll_no}, {email}, {roll_no, name} and so on.\n- **Candidate key**: a *minimal* super key, with no unnecessary columns: {roll_no} and {email}.\n- **Primary key**: the candidate key chosen to identify rows: roll_no. It cannot be NULL, and a table has only one.\n- **Alternate key**: a candidate key that was not chosen as primary: email.\n- **Composite key**: a key made of two or more columns, such as (roll_no, course_id) in an ENROLLMENT table.\n- **Foreign key**: a column that refers to the primary key of another table (dept_id → DEPARTMENT.dept_id), which enforces referential integrity.\n- **Unique key**: a column with a UNIQUE constraint. Unlike a primary key it usually allows NULL, and a table can have many.\n- **Surrogate key**: an artificial key with no business meaning, such as an auto-increment id.\n\nEvery primary key is a candidate key, and every candidate key is a super key, but not the other way round."
+  },
+  {
+    "topic": "database",
+    "difficulty": "easy",
+    "tags": [
+      "sql",
+      "joins"
+    ],
+    "question": "What are joins in SQL? Explain the different types of joins.",
+    "answer": "A **join** combines rows from two or more tables using a related column. Assume `employee(emp_id, name, dept_id)` and `department(dept_id, dept_name)`:\n\n```sql\nSELECT e.name, d.dept_name\nFROM employee e\nLEFT JOIN department d ON e.dept_id = d.dept_id;\n```\n\n| Join | Result |\n|---|---|\n| INNER JOIN | Only rows that match in both tables |\n| LEFT (OUTER) JOIN | All rows of the left table, with NULLs where the right table has no match |\n| RIGHT (OUTER) JOIN | All rows of the right table, with NULLs where the left table has no match |\n| FULL OUTER JOIN | All rows from both tables (MySQL lacks it; combine a LEFT JOIN and a RIGHT JOIN with UNION) |\n| CROSS JOIN | Every row of one table paired with every row of the other (m × n rows) |\n| SELF JOIN | A table joined with itself, for example to list employees with their managers |\n\nA **natural join** joins automatically on all columns with the same name. A common follow-up question is \"find employees who have no department\": use a LEFT JOIN and keep rows `WHERE d.dept_id IS NULL`."
+  },
+  {
+    "topic": "database",
+    "difficulty": "medium",
+    "tags": [
+      "sql",
+      "subquery",
+      "window-functions"
+    ],
+    "question": "Write an SQL query to find the second highest salary from an Employee table.",
+    "answer": "**Method 1: subquery** (works in every database)\n\n```sql\nSELECT MAX(salary) AS second_highest\nFROM Employee\nWHERE salary < (SELECT MAX(salary) FROM Employee);\n```\n\nIt returns NULL if there is no second distinct salary.\n\n**Method 2: ORDER BY with LIMIT and OFFSET** (MySQL, PostgreSQL)\n\n```sql\nSELECT DISTINCT salary\nFROM Employee\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;\n```\n\n`DISTINCT` matters: without it, two people sharing the top salary would make the \"second highest\" equal to the highest. This version returns no row, rather than NULL, when there is no second salary.\n\n**Method 3: window function** (easily generalised to the N-th highest)\n\n```sql\nSELECT DISTINCT salary\nFROM (SELECT salary,\n             DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n      FROM Employee) ranked\nWHERE rnk = 2;\n```\n\n`DENSE_RANK` gives equal salaries the same rank with no gaps, so `rnk = N` finds the N-th highest distinct salary. Mentioning the duplicate-salary edge case shows the interviewer you think about data, not just syntax."
+  },
+  {
+    "topic": "database",
+    "difficulty": "medium",
+    "tags": [
+      "indexing",
+      "b-plus-tree",
+      "performance"
+    ],
+    "question": "What is an index in a database? What is the difference between a clustered and a non-clustered index?",
+    "answer": "An **index** is a separate data structure, usually a **B+ tree**, that lets the database find rows without scanning the whole table, like the index at the back of a book. A lookup that needs a full O(n) scan without an index takes about O(log n) with one.\n\n```sql\nCREATE INDEX idx_emp_email ON employee(email);\n```\n\n| Clustered index | Non-clustered index |\n|---|---|\n| Decides the physical order in which rows are stored | A separate structure that points to the rows |\n| Only one per table | Many per table |\n| Leaf level holds the actual data rows | Leaf level holds key values plus row locators |\n| Very fast for range queries on its key | Needs an extra lookup to fetch other columns |\n\nIn MySQL (InnoDB) and SQL Server, the primary key becomes the clustered index by default.\n\n**Trade-offs:** indexes speed up WHERE, JOIN and ORDER BY, but they use extra storage and slow down INSERT, UPDATE and DELETE, because every index must be updated too. Index columns that are searched or joined often and have many distinct values; avoid indexing tiny tables or columns that change constantly."
+  },
+  {
+    "topic": "database",
+    "difficulty": "hard",
+    "tags": [
+      "transactions",
+      "isolation",
+      "concurrency"
+    ],
+    "question": "What are transaction isolation levels? Explain dirty read, non-repeatable read and phantom read.",
+    "answer": "Isolation levels decide how much a transaction can see of other transactions running at the same time. Lower levels allow more concurrency but also more anomalies.\n\n**Read anomalies:**\n\n- **Dirty read**: T1 reads a value that T2 has written but not committed. If T2 rolls back, T1 has used data that never really existed.\n- **Non-repeatable read**: T1 reads a row twice and gets different values, because T2 updated and committed it in between.\n- **Phantom read**: T1 runs the same query twice and gets extra or missing rows, because T2 inserted or deleted matching rows.\n\n**SQL standard isolation levels:**\n\n| Level | Dirty read | Non-repeatable read | Phantom read |\n|---|---|---|---|\n| READ UNCOMMITTED | Possible | Possible | Possible |\n| READ COMMITTED | Prevented | Possible | Possible |\n| REPEATABLE READ | Prevented | Prevented | Possible |\n| SERIALIZABLE | Prevented | Prevented | Prevented |\n\n```sql\nSET TRANSACTION ISOLATION LEVEL READ COMMITTED;\n```\n\nDefaults differ: PostgreSQL, Oracle and SQL Server use READ COMMITTED, while MySQL InnoDB uses REPEATABLE READ (and its next-key locking also blocks most phantoms). Databases implement isolation with locks or with **MVCC** (multi-version concurrency control), where readers see a consistent snapshot instead of waiting for writers."
+  },
+  {
+    "topic": "database",
+    "difficulty": "medium",
+    "tags": [
+      "sql",
+      "nosql",
+      "mongodb"
+    ],
+    "question": "What is the difference between SQL and NoSQL databases? When would you use each?",
+    "answer": "| | SQL (relational) | NoSQL |\n|---|---|---|\n| Data model | Tables with rows and columns | Document, key-value, column-family or graph |\n| Schema | Fixed schema defined in advance | Flexible or schema-less |\n| Query language | SQL | Database-specific APIs and query languages |\n| Scaling | Mainly vertical (a bigger server); horizontal scaling is harder | Designed to scale horizontally across many servers |\n| Consistency | Strong ACID transactions | Many favour availability and eventual consistency (BASE), though several now support ACID transactions |\n| Relationships | Joins and foreign keys | Related data is often embedded or denormalized |\n| Examples | MySQL, PostgreSQL, Oracle, SQL Server | MongoDB (document), Redis (key-value), Cassandra (column-family), Neo4j (graph) |\n\n**Choose SQL** when data is structured and related and correctness matters: banking, orders, inventory, college records.\n\n**Choose NoSQL** for very large volumes, semi-structured or fast-changing data, very high write loads, or caching: product catalogues, user sessions, logs and real-time feeds.\n\nMany real systems use both, for example PostgreSQL for orders and Redis as a cache. If asked about distributed databases, mention the **CAP theorem**: during a network partition, a system must choose between consistency and availability."
+  }
+]

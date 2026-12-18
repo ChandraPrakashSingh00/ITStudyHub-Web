@@ -1,0 +1,70 @@
+[
+  {
+    "title": "Python Programming Quiz",
+    "description": "Quick check of Python operators, strings, collections, functions, classes, exceptions and file modes.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "What does print(7 // 2) print?",
+        "options": ["3.5", "4", "3", "3.0"],
+        "correctAnswer": 2,
+        "explanation": "// is floor division. With two integers it returns the integer 3 (3.5 rounded down)."
+      },
+      {
+        "question": "What does print(\"Python\"[::-1]) print?",
+        "options": ["nohtyP", "Python", "P", "n"],
+        "correctAnswer": 0,
+        "explanation": "A slice with step -1 walks the string from the end to the start, so it returns the reversed string."
+      },
+      {
+        "question": "Which of these built-in types is immutable?",
+        "options": ["list", "tuple", "dict", "set"],
+        "correctAnswer": 1,
+        "explanation": "A tuple cannot be changed after it is created. Lists, dictionaries and sets can be modified in place."
+      },
+      {
+        "question": "Which of these creates a tuple containing exactly one element, the number 5?",
+        "options": ["(5)", "[5]", "tuple(5)", "(5,)"],
+        "correctAnswer": 3,
+        "explanation": "The comma makes a tuple. (5) is just the integer 5 in brackets, [5] is a list, and tuple(5) raises a TypeError because 5 is not iterable."
+      },
+      {
+        "question": "What does print(len({1, 2, 2, 3, 3})) print?",
+        "options": ["3", "5", "4", "2"],
+        "correctAnswer": 0,
+        "explanation": "A set keeps only unique values, so the set is {1, 2, 3} and its length is 3."
+      },
+      {
+        "question": "What does print(bool(\"False\")) print?",
+        "options": ["False", "An error", "True", "None"],
+        "correctAnswer": 2,
+        "explanation": "Any non-empty string is truthy, whatever its text. Only the empty string \"\" converts to False."
+      },
+      {
+        "question": "Given def f(a, b=2): return a * b, what does print(f(3), f(3, 3)) print?",
+        "options": ["6 6", "6 9", "9 9", "An error"],
+        "correctAnswer": 1,
+        "explanation": "f(3) uses the default b = 2 and returns 6; f(3, 3) overrides the default and returns 9."
+      },
+      {
+        "question": "Which special method is used as the constructor to initialise a new object's attributes in a Python class?",
+        "options": ["__str__", "__del__", "__call__", "__init__"],
+        "correctAnswer": 3,
+        "explanation": "__init__ runs automatically when an object is created and sets up its attributes through self. __str__ gives the printable text and __del__ runs when an object is destroyed."
+      },
+      {
+        "question": "In a try statement, when does the else block run?",
+        "options": ["Always, just like finally", "Only when no exception is raised in the try block", "Only when an exception is raised", "Only when the program is about to end"],
+        "correctAnswer": 1,
+        "explanation": "The else block runs only if the try block finished without raising an exception. The finally block is the one that always runs."
+      },
+      {
+        "question": "Which mode opens a file for writing and erases its existing content?",
+        "options": ["\"a\"", "\"r\"", "\"w\"", "\"x\""],
+        "correctAnswer": 2,
+        "explanation": "\"w\" creates the file if needed and truncates existing content. \"a\" appends, \"r\" only reads, and \"x\" fails if the file already exists."
+      }
+    ]
+  }
+]

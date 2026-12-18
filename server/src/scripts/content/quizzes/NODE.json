@@ -1,0 +1,70 @@
+[
+  {
+    "title": "Node.js & Express Quiz",
+    "description": "Test your knowledge of Node.js basics, npm, the event loop, Express middleware, REST APIs, Mongoose and JWT authentication.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which JavaScript engine does Node.js use to run code?",
+        "options": ["V8", "SpiderMonkey", "Chakra", "JavaScriptCore"],
+        "correctAnswer": 0,
+        "explanation": "Node.js is built on Google's V8 engine, the same engine used in Chrome. SpiderMonkey is Firefox's engine and JavaScriptCore is Safari's."
+      },
+      {
+        "question": "Which command installs a package only as a development dependency?",
+        "options": ["npm install nodemon", "npm install -g nodemon", "npm install -D nodemon", "npm run nodemon"],
+        "correctAnswer": 2,
+        "explanation": "-D (or --save-dev) adds the package to devDependencies. -g installs it globally, and the plain command adds it to dependencies."
+      },
+      {
+        "question": "Inside an I/O callback (for example the callback of `fs.readFile`), a `setTimeout(fn, 0)` and a `setImmediate(fn)` are scheduled. Which callback runs first?",
+        "options": ["The setTimeout callback, always", "The setImmediate callback", "Both run at the same time on different threads", "It depends on the CPU speed"],
+        "correctAnswer": 1,
+        "explanation": "I/O callbacks run in the poll phase, which is followed by the check phase where setImmediate callbacks run. Timers run only in the next loop iteration."
+      },
+      {
+        "question": "What makes an Express middleware function an error-handling middleware?",
+        "options": ["It is registered with app.error()", "It is the first middleware registered", "It calls next('error')", "It has four parameters: (err, req, res, next)"],
+        "correctAnswer": 3,
+        "explanation": "Express identifies error handlers by their four arguments. They run when a handler throws or calls next(err), and are usually registered after all routes."
+      },
+      {
+        "question": "For the route `/api/users/:id` and the request `GET /api/users/42?sort=name`, how do you read 42 and name?",
+        "options": ["req.query.id and req.params.sort", "req.body.id and req.query.sort", "req.params.id and req.query.sort", "req.params.id and req.body.sort"],
+        "correctAnswer": 2,
+        "explanation": "Route parameters such as :id are in req.params, and query string values after ? are in req.query. req.body holds data sent in the request body."
+      },
+      {
+        "question": "Which status code should a REST API return after successfully creating a new resource with POST?",
+        "options": ["200 OK", "201 Created", "204 No Content", "302 Found"],
+        "correctAnswer": 1,
+        "explanation": "201 Created tells the client a new resource was created, usually with the new object in the body. 204 is typical for a successful DELETE."
+      },
+      {
+        "question": "In Express 5, what happens when an async route handler throws an error or returns a rejected promise?",
+        "options": ["The whole server crashes", "The error is silently ignored", "The request hangs until it times out", "The error is passed to the error-handling middleware automatically"],
+        "correctAnswer": 3,
+        "explanation": "Express 5 catches rejected promises from handlers and middleware and forwards them to the error handler. In Express 4 you had to catch them and call next(err) yourself."
+      },
+      {
+        "question": "What does the option `{ returnDocument: 'after' }` do in Mongoose's `findByIdAndUpdate()`?",
+        "options": ["Returns the updated document instead of the original one", "Runs the schema validators on the update", "Creates the document if it does not exist", "Deletes the old document after updating"],
+        "correctAnswer": 0,
+        "explanation": "By default findByIdAndUpdate returns the document as it was before the update. returnDocument: 'after' returns the updated version; runValidators and upsert are separate options."
+      },
+      {
+        "question": "Why is bcrypt preferred over a fast hash function such as MD5 for storing passwords?",
+        "options": ["It encrypts passwords so they can be decrypted when needed", "It is deliberately slow and adds a random salt to every password", "It produces shorter hashes that save database space", "It keeps the plain password inside the hash for quick comparison"],
+        "correctAnswer": 1,
+        "explanation": "bcrypt's adjustable cost makes brute-force guessing expensive, and the per-password salt makes identical passwords hash differently. Hashing is one-way, so passwords are never decrypted."
+      },
+      {
+        "question": "Which statement about a JSON Web Token (JWT) is correct?",
+        "options": ["Its payload is encrypted, so it can safely hold passwords", "The server must store every token in its database to verify it", "Its payload can be read by anyone, but the signature prevents tampering", "Once issued, it can never expire"],
+        "correctAnswer": 2,
+        "explanation": "The header and payload are only Base64URL-encoded, so anyone can decode them. The signature, made with the server's secret, detects any change, and the exp claim sets an expiry."
+      }
+    ]
+  }
+]

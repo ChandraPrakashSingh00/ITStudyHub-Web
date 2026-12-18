@@ -1,0 +1,70 @@
+[
+  {
+    "title": "React.js Quiz",
+    "description": "Practise React fundamentals: JSX, props, state, hooks, lists and keys, forms, routing and context.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "In JSX, which attribute adds a CSS class to an element?",
+        "options": ["class", "cssClass", "styleName", "className"],
+        "correctAnswer": 3,
+        "explanation": "JSX uses className because class is a reserved word in JavaScript. React turns className into the HTML class attribute."
+      },
+      {
+        "question": "`count` is 0. A click handler calls `setCount(count + 1)` three times in a row. What is `count` after the re-render?",
+        "options": ["3", "1", "0", "React throws an error"],
+        "correctAnswer": 1,
+        "explanation": "State is a snapshot: all three calls use count = 0 from the current render and set it to 1. Use the updater form setCount(c => c + 1) to add 3."
+      },
+      {
+        "question": "Which statement about props is true?",
+        "options": ["Props are read-only inputs passed from a parent component to a child", "A child should change its own props to update the UI", "Props can only hold string values", "Props are saved in the browser's localStorage"],
+        "correctAnswer": 0,
+        "explanation": "Props flow one way, from parent to child, and must not be modified by the child. They can hold any value, including numbers, objects and functions."
+      },
+      {
+        "question": "When does the effect function in `useEffect(fn, [])` run?",
+        "options": ["After every render", "Before the component renders for the first time", "Once, after the first render (when the component mounts)", "Only when the component unmounts"],
+        "correctAnswer": 2,
+        "explanation": "An empty dependency array means the effect has no reactive values to watch, so it runs once after mounting. In development, StrictMode deliberately runs it, cleans up and runs it again to reveal bugs."
+      },
+      {
+        "question": "Why should list items rendered with `map()` have a stable, unique `key`?",
+        "options": ["So React can match each item between renders when items are added, removed or reordered", "Keys make the items load faster from the server", "Keys are needed to apply CSS to list items", "Keys stop the list from ever re-rendering"],
+        "correctAnswer": 0,
+        "explanation": "Keys tell React which item is which across renders. Without stable keys, React may reuse the wrong component, which can show wrong state, for example in inputs."
+      },
+      {
+        "question": "Which hook stores a mutable value that survives re-renders but does not cause a re-render when it changes?",
+        "options": ["useState", "useMemo", "useEffect", "useRef"],
+        "correctAnswer": 3,
+        "explanation": "useRef returns an object whose current property you can change freely without triggering a render. It is used for DOM nodes, timer IDs and similar values."
+      },
+      {
+        "question": "What does `{count && <Badge />}` render when `count` is 0?",
+        "options": ["Nothing at all", "The Badge component", "The number 0", "An error message"],
+        "correctAnswer": 2,
+        "explanation": "0 && <Badge /> evaluates to 0, and React renders numbers, so 0 appears on screen. Write {count > 0 && <Badge />} instead."
+      },
+      {
+        "question": "In React Router, which component marks where the matched child route should render inside a layout route?",
+        "options": ["<Routes>", "<Outlet />", "<Link>", "<Navigate />"],
+        "correctAnswer": 1,
+        "explanation": "A layout route renders shared UI such as a navbar, and <Outlet /> is the placeholder where React Router renders the matching child route."
+      },
+      {
+        "question": "What problem does the Context API mainly solve?",
+        "options": ["Slow network requests", "CSS class name conflicts between components", "Passing props through many intermediate components that do not need them (prop drilling)", "Memory leaks caused by effects"],
+        "correctAnswer": 2,
+        "explanation": "Context lets a parent provide a value that any descendant can read with useContext, so you do not have to pass it through every level of the tree."
+      },
+      {
+        "question": "What is a controlled input in React?",
+        "options": ["An input whose value comes from React state and is updated through onChange", "An input that has the disabled attribute", "An input read through a ref only when the form is submitted", "An input checked by the browser's built-in validation"],
+        "correctAnswer": 0,
+        "explanation": "In a controlled input, value={state} and onChange updates that state, so React state is the single source of truth. Reading values through refs or FormData is the uncontrolled approach."
+      }
+    ]
+  }
+]

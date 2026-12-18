@@ -1,0 +1,120 @@
+[
+  {
+    "title": "DBMS: SQL, Transactions and Indexing Quiz",
+    "description": "Check your knowledge of SQL joins, aggregates and set operations, concurrency control, recovery and indexing.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which join returns every row of the left table, with NULLs in the right-table columns when there is no matching row?",
+        "options": [
+          "INNER JOIN",
+          "CROSS JOIN",
+          "LEFT OUTER JOIN",
+          "SELF JOIN"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A LEFT OUTER JOIN keeps all rows from the left table and fills the right side with NULLs where no match exists. An INNER JOIN would drop those rows."
+      },
+      {
+        "question": "A table has 5 rows, and its email column is NULL in 2 of them. What does SELECT COUNT(email) FROM the table return?",
+        "options": [
+          "3",
+          "5",
+          "2",
+          "NULL"
+        ],
+        "correctAnswer": 0,
+        "explanation": "COUNT(column) counts only non-NULL values, so it returns 3. COUNT(*) would count all 5 rows."
+      },
+      {
+        "question": "Which of these SQL commands belongs to DCL (Data Control Language)?",
+        "options": [
+          "COMMIT",
+          "ALTER",
+          "UPDATE",
+          "GRANT"
+        ],
+        "correctAnswer": 3,
+        "explanation": "GRANT and REVOKE control user permissions, so they are DCL. COMMIT is TCL, ALTER is DDL and UPDATE is DML."
+      },
+      {
+        "question": "What does the basic two-phase locking (2PL) protocol guarantee?",
+        "options": [
+          "Freedom from deadlocks",
+          "Conflict-serializable schedules",
+          "No cascading rollbacks in any schedule",
+          "That no transaction ever waits for a lock"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Because no lock is acquired after the first unlock, every schedule produced under 2PL is conflict serializable. Basic 2PL can still deadlock and can cause cascading rollbacks; strict 2PL is needed to prevent the latter."
+      },
+      {
+        "question": "Which of these describes a dirty read?",
+        "options": [
+          "Reading the same row twice and getting two different committed values",
+          "Reading a row from a table that has no primary key",
+          "Reading a value written by another transaction that has not yet committed",
+          "Getting extra rows when the same query is run again"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A dirty read uses uncommitted data, which may disappear if the writing transaction rolls back. The first option is a non-repeatable read and the last is a phantom read."
+      },
+      {
+        "question": "Which index structure is the best choice for range queries such as WHERE salary BETWEEN 30000 AND 50000?",
+        "options": [
+          "Hash index on salary",
+          "No index (unordered heap file)",
+          "Hash table with separate chaining on salary",
+          "B+ tree index on salary"
+        ],
+        "correctAnswer": 3,
+        "explanation": "A B+ tree keeps keys sorted and links its leaf nodes, so the DBMS finds 30000 and then scans the leaves in order up to 50000. Hash indexes support only equality searches."
+      },
+      {
+        "question": "What is the difference between UNION and UNION ALL?",
+        "options": [
+          "UNION removes duplicate rows from the combined result; UNION ALL keeps them",
+          "UNION ALL removes duplicate rows; UNION keeps them",
+          "UNION works only on tables that have the same name",
+          "UNION ALL sorts the result; UNION does not"
+        ],
+        "correctAnswer": 0,
+        "explanation": "UNION performs duplicate elimination, which costs extra work. UNION ALL simply appends the two results, so it is faster when duplicates are acceptable."
+      },
+      {
+        "question": "Which pair of operations is in conflict? (R = read, W = write; the number is the transaction.)",
+        "options": [
+          "R1(A) and R2(A)",
+          "W1(A) and R2(A)",
+          "R1(A) and W2(B)",
+          "W1(A) and W1(B)"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Two operations conflict when they belong to different transactions, use the same data item and at least one is a write. W1(A) and R2(A) meet all three conditions."
+      },
+      {
+        "question": "Which statement about a sparse index is true?",
+        "options": [
+          "It has an entry for every search-key value in the file",
+          "It can be built only on a hash file",
+          "It is always a secondary index on an unsorted file",
+          "It has entries for only some search-key values, so the file must be sorted on that key"
+        ],
+        "correctAnswer": 3,
+        "explanation": "A sparse index stores, for example, one entry per block. To find a record, the DBMS locates the largest index entry not greater than the key and scans forward, which only works if the file is sorted on that key."
+      },
+      {
+        "question": "What does the write-ahead logging (WAL) rule require?",
+        "options": [
+          "Data pages must be written to disk before their log records",
+          "The log must be deleted after every checkpoint",
+          "Log records describing a change must reach stable storage before the changed data page is written to disk",
+          "Only committed transactions are written to the log"
+        ],
+        "correctAnswer": 2,
+        "explanation": "If a data page reached disk first and the system then crashed, there would be no log record to undo the change. Writing the log first makes undo and redo always possible."
+      }
+    ]
+  }
+]

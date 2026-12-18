@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Artificial Intelligence Quiz",
+    "description": "Test yourself on agents and environments, uninformed and informed search, game trees, logic and the perceptron.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which of these task environments is partially observable?",
+        "options": [
+          "Poker",
+          "Chess",
+          "Crossword puzzle",
+          "8-puzzle"
+        ],
+        "correctAnswer": 0,
+        "explanation": "In poker the agent cannot see the other players' cards, so it cannot observe the complete state. In chess, crosswords and the 8-puzzle the whole state is visible."
+      },
+      {
+        "question": "Which search strategy uses a FIFO queue for its frontier?",
+        "options": [
+          "Depth-first search",
+          "Uniform-cost search",
+          "Breadth-first search",
+          "Greedy best-first search"
+        ],
+        "correctAnswer": 2,
+        "explanation": "BFS expands the shallowest node first, which a FIFO queue gives naturally. DFS uses a LIFO stack, while UCS and greedy search use priority queues."
+      },
+      {
+        "question": "What is the space complexity of iterative deepening DFS, where b is the branching factor and d is the depth of the shallowest goal?",
+        "options": [
+          "O(b^d)",
+          "O(b·d)",
+          "O(d^b)",
+          "O(b^m)"
+        ],
+        "correctAnswer": 1,
+        "explanation": "IDDFS runs depth-limited DFS repeatedly, and DFS only stores the current path and its siblings, so space is O(b·d). Time is O(b^d)."
+      },
+      {
+        "question": "In A* search, the evaluation function f(n) is:",
+        "options": [
+          "h(n) only",
+          "g(n) only",
+          "g(n) − h(n)",
+          "g(n) + h(n)"
+        ],
+        "correctAnswer": 3,
+        "explanation": "A* adds the cost so far, g(n), to the estimated cost to the goal, h(n). Using h(n) alone is greedy best-first search, and g(n) alone is uniform-cost search."
+      },
+      {
+        "question": "A heuristic function h(n) is called admissible if it:",
+        "options": [
+          "Is calculated only at the goal node",
+          "Never overestimates the true cost to reach the goal",
+          "Always overestimates the true cost to reach the goal",
+          "Is always larger than the path cost g(n)"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Admissible means h(n) ≤ h*(n), the true cheapest cost from n to a goal. With an admissible heuristic, A* tree search is guaranteed to find an optimal solution."
+      },
+      {
+        "question": "A MAX root has three MIN children. Their leaf values are (3, 12, 8), (2, 4, 6) and (14, 5, 2). What is the minimax value of the root?",
+        "options": [
+          "2",
+          "12",
+          "14",
+          "3"
+        ],
+        "correctAnswer": 3,
+        "explanation": "The MIN nodes take the minimum of their leaves: 3, 2 and 2. The MAX root then takes the maximum of these, which is 3."
+      },
+      {
+        "question": "In alpha-beta pruning, the remaining children of a node can be pruned when:",
+        "options": [
+          "α < β",
+          "β = +∞",
+          "α ≥ β",
+          "α = 0"
+        ],
+        "correctAnswer": 2,
+        "explanation": "α is the best value MAX can already guarantee and β the best MIN can guarantee. Once α ≥ β, the opponent will never allow play to reach this node, so its other children cannot change the result."
+      },
+      {
+        "question": "The propositional sentence P → Q is false only when:",
+        "options": [
+          "P is true and Q is false",
+          "P is false and Q is true",
+          "Both P and Q are false",
+          "Both P and Q are true"
+        ],
+        "correctAnswer": 0,
+        "explanation": "An implication only fails when the premise is true and the conclusion is false. That is why P → Q is equivalent to ¬P ∨ Q."
+      },
+      {
+        "question": "Which first-order logic sentence correctly represents \"Some students like Python\"?",
+        "options": [
+          "∀x Student(x) ∧ Likes(x, Python)",
+          "∀x Student(x) → Likes(x, Python)",
+          "∃x Student(x) → Likes(x, Python)",
+          "∃x Student(x) ∧ Likes(x, Python)"
+        ],
+        "correctAnswer": 3,
+        "explanation": "The existential quantifier ∃ is used with ∧. Writing ∃x Student(x) → Likes(x, Python) would be true even if there were no students at all, which is not what the sentence means."
+      },
+      {
+        "question": "Why can a single-layer perceptron not learn the XOR function?",
+        "options": [
+          "XOR needs more than two inputs",
+          "The perceptron cannot use a bias term",
+          "XOR is not linearly separable",
+          "The step function cannot output 0"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A single perceptron draws one straight line (hyperplane) between the classes, and no straight line separates XOR's outputs. A multi-layer perceptron with a hidden layer can learn it."
+      }
+    ]
+  }
+]

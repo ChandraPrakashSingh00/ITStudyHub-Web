@@ -1,0 +1,70 @@
+[
+  {
+    "title": "JavaScript Quiz",
+    "description": "Check your understanding of JavaScript types, scope, closures, arrays, the DOM, the event loop and promises.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "What does `console.log(typeof null)` print?",
+        "options": ["\"null\"", "\"object\"", "\"undefined\"", "\"number\""],
+        "correctAnswer": 1,
+        "explanation": "typeof null returns \"object\". This is a long-standing bug from the first version of JavaScript that was kept for backward compatibility."
+      },
+      {
+        "question": "What are the results of `'5' - 2` and `'5' + 2` respectively?",
+        "options": ["3 and 7", "\"3\" and \"52\"", "NaN and \"52\"", "3 and \"52\""],
+        "correctAnswer": 3,
+        "explanation": "The minus operator converts both operands to numbers, giving 3. The plus operator joins strings when one operand is a string, giving \"52\"."
+      },
+      {
+        "question": "Which of these values is truthy?",
+        "options": ["'0' (a string containing the character zero)", "0", "'' (an empty string)", "NaN"],
+        "correctAnswer": 0,
+        "explanation": "Any non-empty string is truthy, including '0'. The number 0, the empty string and NaN are all falsy."
+      },
+      {
+        "question": "What does this print? `for (var i = 0; i < 3; i++) { setTimeout(() => console.log(i), 0); }`",
+        "options": ["0 1 2", "undefined undefined undefined", "3 3 3", "0 0 0"],
+        "correctAnswer": 2,
+        "explanation": "var creates one function-scoped i shared by all callbacks. The loop finishes before any timer runs, so every callback sees i = 3. Using let would print 0 1 2."
+      },
+      {
+        "question": "Which statement about `let` is correct?",
+        "options": ["It is function-scoped, like var", "It can be declared twice in the same scope", "Reading it before its declaration returns undefined", "It is block-scoped and cannot be accessed before its declaration line (temporal dead zone)"],
+        "correctAnswer": 3,
+        "explanation": "let is block-scoped. It is hoisted but stays in the temporal dead zone until its declaration runs, so earlier access throws a ReferenceError."
+      },
+      {
+        "question": "What does `[1, 2, 3, 4].filter(n => n % 2 === 0).map(n => n * 10)` return?",
+        "options": ["[20, 40]", "[10, 30]", "[2, 4]", "[10, 20, 30, 40]"],
+        "correctAnswer": 0,
+        "explanation": "filter keeps the even numbers [2, 4], and map multiplies each by 10, giving [20, 40]."
+      },
+      {
+        "question": "What does `[10, 1, 3].sort()` return?",
+        "options": ["[1, 3, 10]", "[1, 10, 3]", "[10, 3, 1]", "[3, 1, 10]"],
+        "correctAnswer": 1,
+        "explanation": "Without a compare function, sort converts items to strings and compares them, so \"10\" comes before \"3\". Use sort((a, b) => a - b) for numeric order."
+      },
+      {
+        "question": "Which technique handles events from many child elements with a single listener on their parent?",
+        "options": ["Event capturing", "Calling stopPropagation()", "Event delegation", "Debouncing"],
+        "correctAnswer": 2,
+        "explanation": "Event delegation relies on bubbling: one listener on the parent checks event.target to see which child was clicked. It also works for children added later."
+      },
+      {
+        "question": "In what order is the output printed? `console.log('A'); setTimeout(() => console.log('B'), 0); Promise.resolve().then(() => console.log('C')); console.log('D');`",
+        "options": ["A B C D", "A D C B", "A D B C", "A C D B"],
+        "correctAnswer": 1,
+        "explanation": "Synchronous code runs first (A, D). Then the microtask queue runs the promise callback (C) before the next task from the timer queue (B)."
+      },
+      {
+        "question": "A `fetch()` request gets an HTTP 404 response from the server. What happens to the returned promise?",
+        "options": ["It fulfils with a Response object whose ok property is false", "It rejects with a TypeError", "fetch retries the request automatically", "It stays pending forever"],
+        "correctAnswer": 0,
+        "explanation": "fetch rejects only on network failures. HTTP error statuses still fulfil the promise, so you must check response.ok or response.status yourself."
+      }
+    ]
+  }
+]

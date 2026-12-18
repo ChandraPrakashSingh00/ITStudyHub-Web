@@ -1,0 +1,19 @@
+import { useMemo } from 'react'
+import { useApi } from '../hooks/useApi'
+import { ConfigContext } from './configContext'
+
+// Loads GET /api/auth/config once, so pages know whether Google login, email, AI and payments are turned on
+export default function ConfigProvider({ children }) {
+  const { data } = useApi('/auth/config')
+  const value = useMemo(
+    () => ({
+      googleClientId: data?.googleClientId ?? null,
+      emailEnabled: Boolean(data?.emailEnabled),
+      aiEnabled: Boolean(data?.aiEnabled),
+      paymentsEnabled: Boolean(data?.paymentsEnabled),
+      loaded: Boolean(data),
+    }),
+    [data]
+  )
+  return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>
+}

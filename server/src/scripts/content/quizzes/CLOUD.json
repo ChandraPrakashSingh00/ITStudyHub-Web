@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Cloud Computing Quiz",
+    "description": "Test yourself on cloud characteristics, service and deployment models, virtualization, Docker, scaling and storage.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which of these is NOT one of the five essential characteristics of cloud computing defined by NIST?",
+        "options": [
+          "Resource pooling",
+          "Measured service",
+          "Rapid elasticity",
+          "Vendor lock-in"
+        ],
+        "correctAnswer": 3,
+        "explanation": "The five NIST characteristics are on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service. Vendor lock-in is a challenge of cloud computing, not a characteristic."
+      },
+      {
+        "question": "Google App Engine and Azure App Service are examples of which service model?",
+        "options": [
+          "IaaS",
+          "PaaS",
+          "SaaS",
+          "On-premises hosting"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Both are platforms where you deploy your code while the provider manages the servers, operating system and runtime. That is Platform as a Service."
+      },
+      {
+        "question": "In the IaaS model, who is responsible for patching the guest operating system of a virtual machine?",
+        "options": [
+          "The customer",
+          "The cloud provider",
+          "The cloud carrier",
+          "The cloud auditor"
+        ],
+        "correctAnswer": 0,
+        "explanation": "In IaaS the provider manages the hardware and virtualization layer, but the customer manages everything from the operating system upwards, including OS patches."
+      },
+      {
+        "question": "An application normally runs in a private cloud and uses a public cloud only when demand spikes. What is this called?",
+        "options": [
+          "Multi-tenancy",
+          "Server consolidation",
+          "Cloud bursting",
+          "Live migration"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Cloud bursting is a hybrid cloud pattern: extra load \"bursts\" into the public cloud when private capacity is not enough."
+      },
+      {
+        "question": "Which of these is a type 1 (bare-metal) hypervisor?",
+        "options": [
+          "Oracle VirtualBox",
+          "VMware Workstation",
+          "Parallels Desktop",
+          "VMware ESXi"
+        ],
+        "correctAnswer": 3,
+        "explanation": "VMware ESXi runs directly on the server hardware. VirtualBox, VMware Workstation and Parallels Desktop run as applications on a host operating system, so they are type 2."
+      },
+      {
+        "question": "Which Linux kernel features give containers their isolation and resource limits?",
+        "options": [
+          "Namespaces and cgroups",
+          "Hypercalls and binary translation",
+          "Intel VT-x and AMD-V",
+          "Snapshots and live migration"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Namespaces give each container its own view of processes, network and file systems, and control groups (cgroups) limit CPU, memory and I/O. The other options relate to virtual machines."
+      },
+      {
+        "question": "In the command docker run -d -p 8080:5000 myapp, what does -p 8080:5000 do?",
+        "options": [
+          "Limits the container to 8080 MB of memory",
+          "Maps port 8080 on the host to port 5000 inside the container",
+          "Maps port 5000 on the host to port 8080 inside the container",
+          "Starts 8080 copies of the container"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The -p option is written host_port:container_port, so requests to port 8080 on the host are forwarded to port 5000 in the container."
+      },
+      {
+        "question": "Adding more servers behind a load balancer to handle increased traffic is called:",
+        "options": [
+          "Vertical scaling",
+          "Para-virtualization",
+          "Horizontal scaling",
+          "Cold storage"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Horizontal scaling (scaling out) adds more machines. Vertical scaling (scaling up) gives a single machine more CPU or memory."
+      },
+      {
+        "question": "Which storage type stores data with metadata and a unique key and is accessed over HTTP APIs, as in Amazon S3 and Azure Blob Storage?",
+        "options": [
+          "Block storage",
+          "File storage",
+          "Object storage",
+          "Instance memory"
+        ],
+        "correctAnswer": 2,
+        "explanation": "S3, Blob Storage and Google Cloud Storage are object stores. Block storage (EBS, Managed Disks) acts like a raw disk attached to a VM, and file storage (EFS, Azure Files) is shared through file protocols."
+      },
+      {
+        "question": "Which AWS service is the equivalent of Azure Functions and Google Cloud Run functions?",
+        "options": [
+          "AWS Lambda",
+          "Amazon EC2",
+          "Amazon EBS",
+          "AWS Elastic Beanstalk"
+        ],
+        "correctAnswer": 0,
+        "explanation": "AWS Lambda runs functions in response to events without managing servers, like Azure Functions and Cloud Run functions. EC2 provides virtual machines, EBS provides block storage and Elastic Beanstalk is a PaaS."
+      }
+    ]
+  }
+]

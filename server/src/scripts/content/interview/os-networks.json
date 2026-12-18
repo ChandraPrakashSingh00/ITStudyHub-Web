@@ -1,0 +1,75 @@
+[
+  {
+    "question": "What is the difference between a process and a thread?",
+    "topic": "os-networks",
+    "difficulty": "easy",
+    "tags": [
+      "os",
+      "process",
+      "thread",
+      "concurrency"
+    ],
+    "answer": "A **process** is a program in execution. It has its own address space (code, data, heap and stack), open files and other resources. A **thread** is the smallest unit of CPU scheduling inside a process. Threads of the same process share the code, data, heap and open files, but each thread has its own **stack, registers and program counter**.\n\n| | Process | Thread |\n|---|---|---|\n| Memory | Separate address space | Shares the memory of its process |\n| Creation and context switch | Slower, heavier | Faster, lighter |\n| Communication | Needs IPC (pipes, sockets, shared memory) | Directly through shared variables |\n| Failure | A crash usually affects only that process | A crashing thread can bring down the whole process |\n\n**Example:** a browser may run each tab as a separate process for isolation, while inside one tab separate threads handle tasks such as rendering and networking.\n\nBecause threads share memory, access to shared data must be synchronised (for example with a mutex) to avoid **race conditions**."
+  },
+  {
+    "question": "What is the difference between paging and segmentation?",
+    "topic": "os-networks",
+    "difficulty": "medium",
+    "tags": [
+      "os",
+      "memory-management",
+      "paging",
+      "segmentation"
+    ],
+    "answer": "Both let a process use **non-contiguous** physical memory.\n\n**Paging** divides the logical address space into fixed-size **pages** and physical memory into **frames** of the same size. A **page table** maps each page number to a frame number. A logical address is (page number, offset).\n\n**Segmentation** divides a program into variable-size logical **segments** such as code, data and stack. A **segment table** stores the base and limit of each segment. A logical address is (segment number, offset), and the offset must be less than the limit.\n\n| | Paging | Segmentation |\n|---|---|---|\n| Unit size | Fixed | Variable |\n| Fragmentation | Internal (unused space in the last page) | External (gaps between segments) |\n| Visible to programmer | No | Yes, matches the program's logical parts |\n| Table entry | Frame number | Base and limit |\n\n**Example:** with 4 KB (4096-byte) pages, logical address 8200 is in page 8200 / 4096 = 2 (integer division) at offset 8200 − 8192 = 8.\n\nMany systems combine both (**segmented paging**), and a **TLB** (translation lookaside buffer) caches recent translations to make address lookup fast."
+  },
+  {
+    "question": "What is virtual memory? What is thrashing and how can it be prevented?",
+    "topic": "os-networks",
+    "difficulty": "medium",
+    "tags": [
+      "os",
+      "virtual-memory",
+      "thrashing",
+      "page-replacement"
+    ],
+    "answer": "**Virtual memory** lets a process use more memory than is physically available. Only the pages currently needed are kept in RAM; the rest stay on disk (swap space). Each process sees a large, private logical address space.\n\nIt works through **demand paging**: a page is loaded only when it is accessed. If it is not in RAM, a **page fault** occurs and the OS loads it from disk, evicting another page if needed using a **page-replacement algorithm** such as FIFO, LRU or Optimal.\n\n**Thrashing** happens when processes do not have enough frames for the pages they are actively using (their **working set**). The system spends most of its time swapping pages in and out instead of running programs, so CPU utilisation drops sharply. If the scheduler responds by admitting even more processes, thrashing gets worse.\n\n**How to prevent it:**\n- **Working-set model**: give each process enough frames for its working set, or suspend it.\n- **Page-fault frequency control**: give more frames to processes with a high fault rate and take frames from those with a low rate.\n- Reduce the degree of multiprogramming.\n- Add more RAM."
+  },
+  {
+    "question": "What happens when you type a URL into the browser and press Enter?",
+    "topic": "os-networks",
+    "difficulty": "medium",
+    "tags": [
+      "networks",
+      "dns",
+      "http",
+      "tcp",
+      "tls"
+    ],
+    "answer": "1. **Parse the URL**: the browser reads the scheme (`https`), the domain and the path.\n2. **DNS lookup**: it checks the browser cache, the OS cache and hosts file, then asks a **DNS resolver**. The resolver queries a **root server**, then the **TLD server** (such as .com) and then the domain's **authoritative server**, and returns the IP address.\n3. **TCP connection**: the browser connects to that IP on port 443 (HTTPS) or 80 (HTTP) with the **three-way handshake** (SYN, SYN-ACK, ACK). HTTP/3 uses QUIC over UDP instead.\n4. **TLS handshake** (HTTPS): the server sends its certificate, the browser verifies it, and both agree on keys to encrypt the session.\n5. **HTTP request**: for example `GET /index.html` with headers such as Host, cookies and User-Agent.\n6. **Server side**: a load balancer or web server passes the request to the application, which may query a database and builds the response.\n7. **HTTP response**: a status code (200, 301, 404 ...), headers and the HTML body.\n8. **Rendering**: the browser parses HTML into the DOM and CSS into the CSSOM, downloads other resources, runs JavaScript and paints the page.\n\nMentioning caching (browser cache, CDN) and connection reuse earns extra credit."
+  },
+  {
+    "question": "What is the difference between a mutex and a semaphore?",
+    "topic": "os-networks",
+    "difficulty": "medium",
+    "tags": [
+      "os",
+      "synchronization",
+      "mutex",
+      "semaphore"
+    ],
+    "answer": "Both are synchronisation tools that protect a **critical section** from **race conditions**.\n\nA **mutex** (mutual exclusion lock) lets only **one** thread into the critical section at a time. It has **ownership**: the thread that locks it must be the one that unlocks it.\n\nA **semaphore** is an integer counter with two atomic operations:\n- **wait (P)**: if the value is greater than 0, decrement it; otherwise block until it becomes positive.\n- **signal (V)**: increment it and wake a waiting thread, if any.\n\nA **binary semaphore** takes only 0 or 1. A **counting semaphore** starting at N lets up to N threads use a pool of N identical resources, such as 3 printers.\n\n| | Mutex | Semaphore |\n|---|---|---|\n| What it is | A lock | An integer counter |\n| Threads allowed in | One | Up to the count |\n| Ownership | Yes, only the owner unlocks | No, any thread can signal |\n| Typical use | Protect shared data | Limit access to N resources, signal between threads (producer-consumer) |\n\n**Analogy:** a mutex is the single key to one room; a counting semaphore is a token counter for a parking lot with N spaces."
+  },
+  {
+    "question": "What is subnetting? Divide 192.168.10.0/24 into 4 equal subnets.",
+    "topic": "os-networks",
+    "difficulty": "hard",
+    "tags": [
+      "networks",
+      "ip",
+      "subnetting",
+      "cidr"
+    ],
+    "answer": "**Subnetting** splits one IP network into smaller networks by borrowing bits from the host part of the address. It reduces broadcast traffic, improves security and organisation, and avoids wasting addresses.\n\nAn IPv4 address has 32 bits. In **CIDR** notation, `/24` means the first 24 bits are the network part, so the mask is 255.255.255.0 and 8 bits are left for hosts.\n\n**Formulas**\n- Number of subnets = 2^(borrowed bits)\n- Usable hosts per subnet = 2^(host bits) − 2 (the network and broadcast addresses are reserved)\n\n**Dividing 192.168.10.0/24 into 4 subnets**\n- 4 subnets need 2 borrowed bits, so the new prefix is **/26** and the mask is **255.255.255.192**.\n- Host bits = 32 − 26 = 6, so each subnet has 2^6 = 64 addresses and **62 usable hosts**.\n\n| Subnet | Network address | Usable hosts | Broadcast |\n|---|---|---|---|\n| 1 | 192.168.10.0 | .1 to .62 | 192.168.10.63 |\n| 2 | 192.168.10.64 | .65 to .126 | 192.168.10.127 |\n| 3 | 192.168.10.128 | .129 to .190 | 192.168.10.191 |\n| 4 | 192.168.10.192 | .193 to .254 | 192.168.10.255 |\n\nQuick check: a /27 gives 32 addresses (30 usable hosts) and a /30 gives 4 addresses (2 usable), often used for point-to-point links."
+  }
+]

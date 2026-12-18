@@ -1,0 +1,70 @@
+[
+  {
+    "title": "C Programming Quiz",
+    "description": "Test your basics of C: operators, loops, storage classes, strings, pointers and dynamic memory.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "What does printf(\"%d\", 5 / 2); print?",
+        "options": ["2.5", "2", "3", "2.000000"],
+        "correctAnswer": 1,
+        "explanation": "Both operands are integers, so C performs integer division and drops the decimal part: 5 / 2 is 2."
+      },
+      {
+        "question": "Which of the following is a valid identifier in C?",
+        "options": ["2total", "int", "total-marks", "_total2"],
+        "correctAnswer": 3,
+        "explanation": "An identifier may contain letters, digits and underscores, must not start with a digit and cannot be a keyword. Only _total2 follows all the rules."
+      },
+      {
+        "question": "What does printf(\"%d\", 10 % 3 * 2 + 1); print?",
+        "options": ["3", "5", "1", "7"],
+        "correctAnswer": 0,
+        "explanation": "% and * have the same precedence and are evaluated left to right: 10 % 3 is 1, 1 * 2 is 2, and 2 + 1 is 3."
+      },
+      {
+        "question": "Which loop is guaranteed to execute its body at least once?",
+        "options": ["for", "while", "do-while", "A nested for loop"],
+        "correctAnswer": 2,
+        "explanation": "do-while is an exit-controlled loop: the condition is checked after the body runs, so the body always runs at least once."
+      },
+      {
+        "question": "After int x = 5; int y = ++x * 2; what are the values of x and y?",
+        "options": ["x = 5, y = 10", "x = 6, y = 10", "x = 6, y = 12", "x = 5, y = 12"],
+        "correctAnswer": 2,
+        "explanation": "Pre-increment increases x to 6 first and then uses it, so y = 6 * 2 = 12."
+      },
+      {
+        "question": "What is the default initial value of a static int variable in C if you do not initialise it?",
+        "options": ["A garbage value", "0", "1", "-1"],
+        "correctAnswer": 1,
+        "explanation": "Variables with static storage duration (static and global variables) are initialised to 0 automatically. Only auto locals start with garbage values."
+      },
+      {
+        "question": "Given char s[] = \"India\"; what does printf(\"%zu\", sizeof(s)); print?",
+        "options": ["6", "5", "4", "8"],
+        "correctAnswer": 0,
+        "explanation": "The array holds the 5 letters plus the terminating null character '\\0', so its size is 6 bytes."
+      },
+      {
+        "question": "Given int a[] = {10, 20, 30}; int *p = a; what does printf(\"%d\", *(p + 2)); print?",
+        "options": ["10", "20", "An address", "30"],
+        "correctAnswer": 3,
+        "explanation": "p points to a[0], so p + 2 points to a[2] and *(p + 2) is the value 30."
+      },
+      {
+        "question": "Which standard library function allocates memory and sets all of it to zero?",
+        "options": ["malloc()", "realloc()", "free()", "calloc()"],
+        "correctAnswer": 3,
+        "explanation": "calloc(n, size) allocates n blocks of the given size and initialises every byte to zero; malloc() leaves the memory uninitialised."
+      },
+      {
+        "question": "A union has the members int i; char c[8]; float f; On a system where int and float are 4 bytes, what is the size of the union?",
+        "options": ["16", "4", "8", "12"],
+        "correctAnswer": 2,
+        "explanation": "All members of a union share the same memory, so its size is the size of the largest member, the 8-byte char array."
+      }
+    ]
+  }
+]

@@ -1,0 +1,70 @@
+[
+  {
+    "title": "Java OOP Quiz",
+    "description": "Check your understanding of Java basics, constructors, inheritance, interfaces, exceptions, threads and collections.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "What is the size of the char data type in Java?",
+        "options": ["1 byte", "4 bytes", "2 bytes", "It depends on the operating system"],
+        "correctAnswer": 2,
+        "explanation": "Java stores characters as 16-bit Unicode (UTF-16) code units, so char is always 2 bytes on every platform."
+      },
+      {
+        "question": "What does System.out.println(10 + 20 + \"Java\" + 10 + 20); print?",
+        "options": ["30Java1020", "1020Java1020", "30Java30", "1020Java30"],
+        "correctAnswer": 0,
+        "explanation": "The + operator works left to right. 10 + 20 is 30 (numeric addition); after the string \"Java\" is reached, every further + is string concatenation, so 10 and 20 are appended separately."
+      },
+      {
+        "question": "Which statement about constructors in Java is true?",
+        "options": ["A constructor must have the return type void", "A constructor can be declared abstract", "The compiler adds a default constructor even if you write your own constructor", "A constructor has the same name as its class and no return type"],
+        "correctAnswer": 3,
+        "explanation": "A constructor is named after the class and has no return type. The compiler adds a default constructor only when the class has no constructor at all."
+      },
+      {
+        "question": "Which type of inheritance is NOT supported through classes in Java?",
+        "options": ["Single", "Multiple", "Multilevel", "Hierarchical"],
+        "correctAnswer": 1,
+        "explanation": "A Java class can extend only one class, to avoid the diamond problem. Multiple inheritance of type is achieved through interfaces instead."
+      },
+      {
+        "question": "Given class A { void show() { System.out.print(\"A\"); } } and class B extends A { void show() { System.out.print(\"B\"); } }, what does A obj = new B(); obj.show(); print?",
+        "options": ["A", "B", "AB", "Compilation error"],
+        "correctAnswer": 1,
+        "explanation": "This is dynamic method dispatch: the method that runs is chosen by the actual object type (B) at run time, not by the reference type (A)."
+      },
+      {
+        "question": "By default, variables declared inside a Java interface are:",
+        "options": ["private and static", "protected and final", "public and abstract", "public, static and final"],
+        "correctAnswer": 3,
+        "explanation": "Interface fields are implicitly public, static and final, so they are constants that must be initialised where they are declared."
+      },
+      {
+        "question": "What happens when a Java program executes int x = 10 / 0; ?",
+        "options": ["It compiles, but throws an ArithmeticException at run time", "It gives a compilation error", "x is set to 0", "x is set to Infinity"],
+        "correctAnswer": 0,
+        "explanation": "Integer division by zero is not caught by the compiler; at run time the JVM throws java.lang.ArithmeticException: / by zero. Only floating-point division by zero gives Infinity."
+      },
+      {
+        "question": "Which of these is a checked exception?",
+        "options": ["ArithmeticException", "NullPointerException", "IOException", "ArrayIndexOutOfBoundsException"],
+        "correctAnswer": 2,
+        "explanation": "IOException is not a subclass of RuntimeException, so the compiler forces you to catch it or declare it with throws. The other three are unchecked runtime exceptions."
+      },
+      {
+        "question": "Which method must you call to begin executing a thread as a new, separate thread?",
+        "options": ["run()", "start()", "init()", "execute()"],
+        "correctAnswer": 1,
+        "explanation": "start() creates a new thread of execution, which then calls run(). Calling run() directly just executes it in the current thread like a normal method."
+      },
+      {
+        "question": "Which collection class does not allow duplicates and keeps its elements in sorted order?",
+        "options": ["ArrayList", "HashSet", "LinkedHashSet", "TreeSet"],
+        "correctAnswer": 3,
+        "explanation": "TreeSet is a Set, so it rejects duplicates, and it stores elements in sorted (natural or comparator) order. HashSet has no guaranteed order and LinkedHashSet keeps insertion order."
+      }
+    ]
+  }
+]

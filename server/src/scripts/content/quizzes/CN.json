@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Computer Networks Quiz",
+    "description": "Test yourself on network models, the data link layer, IP addressing and subnetting, routing, TCP and UDP, and security.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which OSI layer is responsible for logical addressing and routing packets from the source host to the destination host?",
+        "options": [
+          "Network layer",
+          "Data link layer",
+          "Transport layer",
+          "Session layer"
+        ],
+        "correctAnswer": 0,
+        "explanation": "The network layer handles IP addressing and chooses paths across networks. The data link layer works only between neighbouring nodes, and the transport layer works between processes."
+      },
+      {
+        "question": "How many usable host addresses does a /27 subnet have?",
+        "options": [
+          "32",
+          "62",
+          "30",
+          "14"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A /27 leaves 5 host bits, giving 2⁵ = 32 addresses. Removing the network and broadcast addresses leaves 30 usable hosts."
+      },
+      {
+        "question": "Which protocol finds the MAC address of a host when its IP address is known?",
+        "options": [
+          "DNS",
+          "ARP",
+          "DHCP",
+          "ICMP"
+        ],
+        "correctAnswer": 1,
+        "explanation": "ARP broadcasts a request asking which host owns an IP address, and that host replies with its MAC address. DNS maps names to IP addresses, and DHCP assigns IP addresses."
+      },
+      {
+        "question": "What is the broadcast address of the network that contains 172.16.5.100/22?",
+        "options": [
+          "172.16.5.255",
+          "172.16.4.255",
+          "172.16.255.255",
+          "172.16.7.255"
+        ],
+        "correctAnswer": 3,
+        "explanation": "A /22 mask is 255.255.252.0, so the third octet moves in blocks of 4. The value 5 lies in the block 4 to 7, so the network is 172.16.4.0 and the broadcast is 172.16.7.255."
+      },
+      {
+        "question": "DNS queries are normally sent using which transport protocol and port?",
+        "options": [
+          "TCP port 25",
+          "TCP port 80",
+          "UDP port 53",
+          "UDP port 161"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Ordinary DNS queries use UDP port 53 because they are small and need a fast reply. TCP port 53 is used for zone transfers and large responses. Port 25 is SMTP, 80 is HTTP and 161 is SNMP."
+      },
+      {
+        "question": "What is the correct order of segments in the TCP three-way handshake?",
+        "options": [
+          "SYN, SYN-ACK, ACK",
+          "SYN, ACK, FIN",
+          "ACK, SYN, SYN-ACK",
+          "SYN-ACK, SYN, ACK"
+        ],
+        "correctAnswer": 0,
+        "explanation": "The client sends SYN, the server replies with SYN-ACK (its own SYN plus an acknowledgement), and the client completes the handshake with ACK."
+      },
+      {
+        "question": "Which network uses CSMA/CD as its medium access method?",
+        "options": [
+          "Wi-Fi (IEEE 802.11)",
+          "Bluetooth",
+          "Token ring (IEEE 802.5)",
+          "Classic shared Ethernet (IEEE 802.3)"
+        ],
+        "correctAnswer": 3,
+        "explanation": "Classic Ethernet on a shared medium detects collisions while sending and backs off. Wireless LANs cannot reliably detect collisions, so they use CSMA/CA instead; token ring uses token passing."
+      },
+      {
+        "question": "What is the maximum throughput (efficiency) of slotted ALOHA?",
+        "options": [
+          "18.4%",
+          "36.8%",
+          "50%",
+          "100%"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Slotted ALOHA reaches its maximum throughput of 1/e, about 36.8%, at a load of one frame per slot. Pure ALOHA reaches only 1/(2e), about 18.4%."
+      },
+      {
+        "question": "Which of these routing protocols uses link state routing?",
+        "options": [
+          "RIP",
+          "BGP",
+          "OSPF",
+          "IGRP"
+        ],
+        "correctAnswer": 2,
+        "explanation": "OSPF floods link-state information so every router knows the full topology and runs Dijkstra. RIP and IGRP are distance vector protocols, and BGP is a path vector protocol."
+      },
+      {
+        "question": "Alice wants to send Bob a confidential message using public-key cryptography. Which key should she use to encrypt it?",
+        "options": [
+          "Alice's private key",
+          "Alice's public key",
+          "Bob's private key",
+          "Bob's public key"
+        ],
+        "correctAnswer": 3,
+        "explanation": "Anything encrypted with Bob's public key can be decrypted only with Bob's private key, which only Bob has. Encrypting with Alice's private key would create a signature, not secrecy."
+      }
+    ]
+  }
+]

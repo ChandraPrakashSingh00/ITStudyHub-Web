@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Machine Learning Quiz",
+    "description": "Test yourself on types of learning, regression, classifiers, evaluation metrics, clustering and ensemble methods.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "Which of these is an unsupervised learning task?",
+        "options": [
+          "Predicting house prices from their area",
+          "Grouping customers by purchase behaviour when no labels are given",
+          "Classifying emails as spam or not spam",
+          "Predicting exam marks from hours studied"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Grouping unlabelled data is clustering, an unsupervised task. The other three use labelled examples, so they are supervised regression or classification tasks."
+      },
+      {
+        "question": "Why should a StandardScaler be fitted only on the training data?",
+        "options": [
+          "It makes training faster",
+          "Scaling is only needed for the test data",
+          "scikit-learn does not allow fitting on test data",
+          "To avoid leaking information from the test set into training"
+        ],
+        "correctAnswer": 3,
+        "explanation": "If the mean and standard deviation are computed using test data, information about the test set leaks into training and the test score becomes too optimistic. Fit on the training set, then transform both sets."
+      },
+      {
+        "question": "For the points (1, 50), (2, 55), (3, 65), (4, 70), (5, 80), the least squares slope is w = 7.5. What is the intercept b?",
+        "options": [
+          "41.5",
+          "64.0",
+          "7.5",
+          "22.5"
+        ],
+        "correctAnswer": 0,
+        "explanation": "b = ȳ − w·x̄. Here x̄ = 3 and ȳ = 64, so b = 64 − 7.5 × 3 = 41.5."
+      },
+      {
+        "question": "In gradient descent, what is likely to happen if the learning rate is too large?",
+        "options": [
+          "Training becomes slow but always converges",
+          "The model switches to stochastic gradient descent",
+          "Updates overshoot the minimum and the cost may diverge",
+          "The gradient becomes exactly zero"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A large learning rate makes each step jump past the minimum, so the cost can bounce around or grow. A very small learning rate is the one that makes training slow."
+      },
+      {
+        "question": "A classifier gives TP = 40, FP = 10, FN = 5 and TN = 45. What is its precision?",
+        "options": [
+          "0.80",
+          "0.89",
+          "0.85",
+          "0.82"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Precision = TP / (TP + FP) = 40 / 50 = 0.80. The other values are recall (40/45 ≈ 0.89), accuracy (85/100 = 0.85) and specificity (45/55 ≈ 0.82)."
+      },
+      {
+        "question": "Which algorithm is called a \"lazy learner\" because it does almost no work during training?",
+        "options": [
+          "Decision tree",
+          "k-nearest neighbours",
+          "Logistic regression",
+          "Naive Bayes"
+        ],
+        "correctAnswer": 1,
+        "explanation": "k-NN simply stores the training data and does all the work (computing distances) at prediction time. The other algorithms build a model during training."
+      },
+      {
+        "question": "What is the entropy of a set that has 4 positive and 4 negative examples?",
+        "options": [
+          "0",
+          "0.5",
+          "2",
+          "1"
+        ],
+        "correctAnswer": 3,
+        "explanation": "H = −(0.5)·log2(0.5) − (0.5)·log2(0.5) = 0.5 + 0.5 = 1. A 50:50 split of two classes has the maximum entropy of 1; a pure set has entropy 0."
+      },
+      {
+        "question": "Which regularization technique can shrink some weights to exactly zero, so it also performs feature selection?",
+        "options": [
+          "L2 (Ridge)",
+          "Dropout",
+          "L1 (Lasso)",
+          "Early stopping"
+        ],
+        "correctAnswer": 2,
+        "explanation": "L1 adds λ·Σ|w| to the loss, which pushes some weights to exactly zero. L2 shrinks weights towards zero but usually not exactly to zero."
+      },
+      {
+        "question": "In k-means clustering, how is each centroid updated after points are assigned to clusters?",
+        "options": [
+          "It moves to the point farthest from the other clusters",
+          "It becomes the mean of the points assigned to it",
+          "It becomes the median of the whole dataset",
+          "It stays at its initial position"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The update step sets each centroid to the mean of its assigned points. Assignment and update repeat until the clusters stop changing."
+      },
+      {
+        "question": "How does a random forest differ from plain bagging of decision trees?",
+        "options": [
+          "Each split considers only a random subset of the features",
+          "Trees are trained one after another on earlier errors",
+          "It uses one very deep tree instead of many",
+          "It does not use bootstrap samples"
+        ],
+        "correctAnswer": 0,
+        "explanation": "A random forest uses bootstrap samples like bagging, and also limits each split to a random subset of features, which makes the trees less similar. Training on earlier errors describes boosting."
+      }
+    ]
+  }
+]

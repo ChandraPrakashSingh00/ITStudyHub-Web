@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Data Structures & Algorithms Quiz",
+    "description": "Test your understanding of complexity, linear structures, trees, heaps, hashing, graphs, sorting and algorithm design.",
+    "difficulty": "medium",
+    "durationMinutes": 10,
+    "questions": [
+      {
+        "question": "What is the time complexity of inserting a new node at the beginning of a singly linked list when you have a pointer to the head?",
+        "options": [
+          "O(n)",
+          "O(1)",
+          "O(log n)",
+          "O(n log n)"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The new node simply points to the old head and becomes the new head. No traversal is needed, so it takes constant time."
+      },
+      {
+        "question": "What is the postfix form of the infix expression A + B * C?",
+        "options": [
+          "A B + C *",
+          "+ A * B C",
+          "A B C + *",
+          "A B C * +"
+        ],
+        "correctAnswer": 3,
+        "explanation": "Multiplication has higher precedence, so B * C is evaluated first (B C *) and then added to A, giving A B C * +."
+      },
+      {
+        "question": "What is the maximum number of nodes in a binary tree of height 3, if a tree with only the root has height 0?",
+        "options": [
+          "15",
+          "8",
+          "16",
+          "7"
+        ],
+        "correctAnswer": 0,
+        "explanation": "A binary tree of height h has at most 2^(h+1) - 1 nodes. For h = 3 that is 2^4 - 1 = 15."
+      },
+      {
+        "question": "What does an inorder traversal of a binary search tree produce?",
+        "options": [
+          "The root first, followed by all the leaves",
+          "The keys in the order they were inserted",
+          "The keys in ascending sorted order",
+          "The keys level by level from the root"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Inorder visits the left subtree, then the node, then the right subtree. In a BST all smaller keys are on the left and larger keys on the right, so the output is sorted."
+      },
+      {
+        "question": "Which data structure is used to implement breadth-first search (BFS) on a graph?",
+        "options": [
+          "Stack",
+          "Queue",
+          "Priority queue (min-heap)",
+          "Hash table"
+        ],
+        "correctAnswer": 1,
+        "explanation": "BFS visits vertices level by level, so it needs FIFO order: vertices discovered first are explored first. A queue provides exactly that."
+      },
+      {
+        "question": "When does quick sort show its worst-case time complexity of O(n²)?",
+        "options": [
+          "When the chosen pivot is always the smallest or largest element",
+          "When all the elements are distinct",
+          "When the array size is a power of 2",
+          "When the pivot is always the median element"
+        ],
+        "correctAnswer": 0,
+        "explanation": "An extreme pivot splits the array into parts of size n - 1 and 0, so the recursion depth becomes n and the total work is about n²/2 comparisons."
+      },
+      {
+        "question": "A hash table has 10 slots and uses h(k) = k mod 10 with linear probing. The keys 15, 25 and 35 are inserted into the empty table in that order. In which slot is 35 stored?",
+        "options": [
+          "5",
+          "6",
+          "8",
+          "7"
+        ],
+        "correctAnswer": 3,
+        "explanation": "15 goes to slot 5. 25 also hashes to 5, so it moves to slot 6. 35 hashes to 5, finds 5 and 6 occupied, and is placed in slot 7."
+      },
+      {
+        "question": "Which of these algorithms follows the greedy approach?",
+        "options": [
+          "Merge sort",
+          "Floyd-Warshall all-pairs shortest path",
+          "Kruskal's minimum spanning tree algorithm",
+          "0/1 knapsack solved with a DP table"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Kruskal's algorithm always picks the cheapest remaining edge that does not form a cycle, a locally best choice that is never undone. Merge sort is divide and conquer; Floyd-Warshall and the knapsack table are dynamic programming."
+      },
+      {
+        "question": "Which sorting algorithm is stable and has a worst-case time complexity of O(n log n)?",
+        "options": [
+          "Quick sort",
+          "Merge sort",
+          "Heap sort",
+          "Selection sort"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Merge sort is O(n log n) in every case and keeps equal elements in their original order. Heap sort is also O(n log n) but is not stable; quick sort is O(n²) in the worst case."
+      },
+      {
+        "question": "What is the time complexity of deleting the maximum element from a max-heap of n elements?",
+        "options": [
+          "O(log n)",
+          "O(1)",
+          "O(n)",
+          "O(n log n)"
+        ],
+        "correctAnswer": 0,
+        "explanation": "The root is replaced by the last element, which is then moved down (heapify) along one root-to-leaf path. The height of a heap is about log₂ n, so the operation is O(log n)."
+      }
+    ]
+  }
+]
