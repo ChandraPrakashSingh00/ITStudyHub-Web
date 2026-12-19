@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/((?!api/|uploads/).*)", "destination": "/index.html" }]
+  "installCommand": "npm install --include=dev && npm install --omit=dev --prefix ../server",
+  "buildCommand": "NODE_ENV=production npm run build",
+  "regions": ["bom1"],
+  "functions": { "api/index.js": { "maxDuration": 60 } },
+  "rewrites": [
+    { "source": "/(api|uploads)/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

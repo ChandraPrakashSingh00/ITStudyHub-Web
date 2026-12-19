@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { dbState } from './config/db.js';
 import apiRoutes from './routes/index.js';
-import { UPLOAD_DIR } from './middleware/upload.js';
+import { sendUploadedFile } from './middleware/upload.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 const app = express();
@@ -11,10 +11,10 @@ const app = express();
 // Uploaded notes / papers: GET /uploads/<filename>
 // Mounted before the global CSP so browsers can show PDFs inline, and without X-Frame-Options so the
 // app's preview window can embed them. Only document/image types can be uploaded.
-app.use(
-  '/uploads',
+app.get(
+  '/uploads/:filename',
   helmet({ contentSecurityPolicy: false, frameguard: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }),
-  express.static(UPLOAD_DIR)
+  sendUploadedFile
 );
 
 // Security headers. cross-origin lets the React app (another port) load uploaded files.

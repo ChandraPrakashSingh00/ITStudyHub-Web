@@ -6,7 +6,7 @@ export const RESOURCE_TYPES = ['notes', 'paper', 'tutorial'];
 
 const fileSchema = new mongoose.Schema(
   {
-    filename: String, // stored name inside server/uploads
+    filename: String, // stored name, see middleware/upload.js
     originalName: String,
     mimetype: String,
     size: Number,

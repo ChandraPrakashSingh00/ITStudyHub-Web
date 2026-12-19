@@ -28,14 +28,14 @@ src/
 │                     ContactMessage
 ├── controllers/      logic for each feature
 ├── routes/           URL -> controller mapping (featureRoutes.js holds the smaller groups)
-├── middleware/       auth (JWT + roles), rate limits, file upload, error handler
+├── middleware/       auth (JWT + roles), rate limits, file upload (stored in MongoDB, served at /uploads/<filename>), error handler
+├── vercel.js         entry point on Vercel, used by client/api/index.js instead of index.js
 ├── services/ai.js    Claude API calls (doubt answers, summaries, quiz drafts)
 ├── utils/            helpers, notifications, mailer, points, badges, streaks
 └── scripts/
     ├── seed.js            admin, subjects, starter data, then everything in content/
     ├── contentLoader.js   reads content/
     └── content/           study content (see below)
-uploads/              uploaded files, served at /uploads/<filename>
 ```
 
 ## Study content
@@ -183,7 +183,7 @@ Legend:
 | PATCH | `/:id` | staff | same fields; new `file` replaces the old one, `removeFile=true` drops it, `content: ""` removes the written notes |
 | DELETE | `/:id` | staff | also deletes the file, progress and bookmarks for it |
 
-Files: pdf, doc, docx, ppt, pptx, txt, png, jpg, jpeg; max 20 MB. Open with `http://localhost:5000` + `fileUrl`.
+Files: pdf, doc, docx, ppt, pptx, txt, png, jpg, jpeg; max 20 MB (4 MB on Vercel). Open with `http://localhost:5000` + `fileUrl`.
 
 ### Quizzes `/api/quizzes`
 | Method | Path | Access | Body / notes |

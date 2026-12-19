@@ -93,6 +93,18 @@ Log in as admin with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `server/.env`, or sig
 
 If port 5000 is taken, start the server on another port (`PORT=5001` in `server/.env`) and the client with `API_PROXY_TARGET=http://localhost:5001 npm run dev`.
 
+## Deploy on Vercel
+
+The website and the API run in one Vercel project, on one domain. [client/vercel.json](client/vercel.json) builds the website and sends `/api` and `/uploads` to a function that runs the Express server.
+
+1. Import the repository in Vercel and set **Root Directory** to `client`.
+2. Add these environment variables for Production: `MONGO_URI` (a MongoDB Atlas URI), `JWT_SECRET`, and any optional ones you use (`UPI_ID`, `UPI_NAME`, `SMTP_*`...). `PORT`, `NODE_ENV` and `CLIENT_URL` are not needed. Redeploy after changing a variable.
+3. In Atlas, under Network Access, allow `0.0.0.0/0`: Vercel has no fixed IP address.
+4. Fill the Atlas database once from your computer: put the Atlas URI in `server/.env` and run `npm run seed` in `server/`.
+5. Open `https://<your-site>/api/health`. It should answer `{"status":"ok","db":"connected"}`.
+
+Every push to `main` deploys again. Uploaded files are stored in MongoDB; on Vercel a file can be at most 4 MB (20 MB when you run the server yourself). The function runs in Mumbai (`bom1`): change `regions` if your database is somewhere else.
+
 ## Study content
 
 `npm run seed` fills the site with content written for ITStudyHub. It lives in [server/src/scripts/content/](server/src/scripts/content/):

@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2, Search, Upload, FileText, Paperclip, Link2, PenLi
 import { Link } from 'react-router'
 import { api, fileUrl, qs } from '../../api/client'
 import { useApi } from '../../hooks/useApi'
+import { useConfig } from '../../hooks/useConfig'
 import { useToast } from '../../hooks/useToast'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useTitle } from '../../hooks/useTitle'
@@ -32,12 +33,17 @@ function ResourceForm({ resource, subjects, onSaved, onCancel }) {
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const { maxFileSizeMb } = useConfig()
   const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (source === 'file' && !file && !resource?.file) {
       setError(new Error('Choose a file to upload'))
+      return
+    }
+    if (source === 'file' && file?.size > maxFileSizeMb * 1024 * 1024) {
+      setError(new Error(`This file is too large (max ${maxFileSizeMb} MB). Compress it, or put it on Google Drive and add it as a link.`))
       return
     }
     if (source === 'write' && !form.content.trim()) {
@@ -178,7 +184,7 @@ function ResourceForm({ resource, subjects, onSaved, onCancel }) {
                 <strong>Click to choose a file</strong>
               </span>
             )}
-            <span className="hint">PDF, Word, PowerPoint, text or image · max 20 MB</span>
+            <span className="hint">PDF, Word, PowerPoint, text or image · max {maxFileSizeMb} MB</span>
             <input type="file" accept={ACCEPT} hidden onChange={(e) => setFile(e.target.files[0] ?? null)} />
           </label>
         ) : (

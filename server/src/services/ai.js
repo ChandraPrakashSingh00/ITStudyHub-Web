@@ -1,11 +1,10 @@
 // AI helper features using the Claude API (@anthropic-ai/sdk).
 // Turned on when ANTHROPIC_API_KEY is set in server/.env (or AI_ENABLED=true when the machine is
 // signed in with `ant auth login`). Without it the AI buttons are hidden and these routes return 503.
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import ApiError from '../utils/ApiError.js';
-import { UPLOAD_DIR } from '../middleware/upload.js';
+import { readUploadedFile } from '../middleware/upload.js';
 
 export const AI_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
 
@@ -112,12 +111,8 @@ export async function summarizeResource(resource) {
   const kind = filename ? SUMMARY_TYPES[ext] : resource.content ? 'notes' : undefined;
   if (!kind) throw new ApiError(400, 'AI summary works for PDF, TXT and image files and written notes only');
 
-  const data =
-    kind === 'notes'
-      ? null
-      : await fs.readFile(path.join(UPLOAD_DIR, filename)).catch(() => {
-          throw new ApiError(404, 'The file of this resource is missing on the server');
-        });
+  const data = kind === 'notes' ? null : await readUploadedFile(filename);
+  if (kind !== 'notes' && !data) throw new ApiError(404, 'The file of this resource is missing on the server');
 
   let source;
   if (kind === 'notes') {

@@ -12,6 +12,7 @@ export default function ConfigProvider({ children }) {
       aiEnabled: Boolean(data?.aiEnabled),
       paymentsEnabled: Boolean(data?.paymentsEnabled),
       paymentMode: data?.paymentMode ?? null, // 'upi', 'razorpay' or null
+      maxFileSizeMb: data?.maxFileSizeMb ?? 20,
       loaded: Boolean(data),
     }),
     [data]

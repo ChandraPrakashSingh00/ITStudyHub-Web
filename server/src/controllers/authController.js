@@ -6,6 +6,7 @@ import { pick } from '../utils/helpers.js';
 import { sendMail, appUrl, emailEnabled } from '../utils/mailer.js';
 import { aiEnabled } from '../services/ai.js';
 import { paymentMode } from '../services/payments.js';
+import { MAX_FILE_SIZE_MB } from '../middleware/upload.js';
 
 function signToken(user) {
   return jwt.sign({ id: user._id.toString() }, process.env.JWT_SECRET, {
@@ -40,6 +41,7 @@ export function getConfig(req, res) {
     aiEnabled: aiEnabled(),
     paymentsEnabled: Boolean(paymentMode()),
     paymentMode: paymentMode(), // 'upi', 'razorpay' or null
+    maxFileSizeMb: MAX_FILE_SIZE_MB,
   });
 }
 
