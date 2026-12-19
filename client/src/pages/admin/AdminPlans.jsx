@@ -103,17 +103,30 @@ function PlanForm({ plan, onSaved }) {
 
 export default function AdminPlans() {
   useTitle('Plans')
-  const { paymentsEnabled } = useConfig()
+  const { paymentsEnabled, paymentMode } = useConfig()
   const { data: plans, loading, error, reload } = useApi('/plans?all=true')
 
   return (
     <>
       {paymentsEnabled ? (
-        <div className="alert alert-info mb-3">Online payments are on (Razorpay). Changes apply to new purchases only.</div>
+        <div className="alert alert-info mb-3">
+          <div>
+            {paymentMode === 'upi' ? (
+              <>
+                UPI payments are on. Approve each one in the <Link to="/admin/payments?status=pending">Payments</Link> tab.
+              </>
+            ) : (
+              'Online payments are on (Razorpay).'
+            )}{' '}
+            Changes apply to new purchases only.
+          </div>
+        </div>
       ) : (
         <div className="alert alert-warning mb-3">
-          Online payments are off, so students cannot buy plans yet. Add <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> to{' '}
-          <code>server/.env</code> and restart the server. Until then you can give plans by hand from the <Link to="/admin/users">Users</Link> tab.
+          <div>
+            Online payments are off, so students cannot buy plans yet. Add your UPI ID as <code>UPI_ID</code> (or Razorpay keys) to{' '}
+            <code>server/.env</code> and restart the server. Until then you can give plans by hand from the <Link to="/admin/users">Users</Link> tab.
+          </div>
         </div>
       )}
       <p className="muted small mb-3">

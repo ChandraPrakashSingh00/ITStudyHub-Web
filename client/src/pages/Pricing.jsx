@@ -7,20 +7,27 @@ import { useConfig } from '../hooks/useConfig'
 import { useToast } from '../hooks/useToast'
 import { useTitle } from '../hooks/useTitle'
 import PageBanner from '../components/PageBanner'
+import UpiPaymentModal from '../components/UpiPaymentModal'
 import { PlanBadge } from '../components/PlanBadge'
 import { Loader, ErrorMessage } from '../components/ui'
 import { formatDate } from '../utils/format'
-import { buyPlan } from '../utils/checkout'
+import { createOrder, payWithRazorpay } from '../utils/checkout'
 import { PLAN_LABELS, formatPrice, isHigherTier, periodText, userTier } from '../utils/plans'
 
-const TRUST = [
+const TRUST_RAZORPAY = [
   { icon: ShieldCheck, title: 'Secure checkout', text: 'Payments are handled by Razorpay. We never see your card or UPI PIN.' },
   { icon: Smartphone, title: 'Pay your way', text: 'UPI (GPay, PhonePe, Paytm), debit and credit cards, netbanking and wallets.' },
+]
+const TRUST_UPI = [
+  { icon: ShieldCheck, title: 'Pay in your own app', text: 'You pay inside your UPI app. We never see your UPI PIN or bank details.' },
+  { icon: Smartphone, title: 'Any UPI app', text: 'Scan the QR code with GPay, PhonePe, Paytm, BHIM or your bank app.' },
+]
+const TRUST = [
   { icon: RefreshCcwDot, title: 'No auto-renewal', text: 'Pay once for the period. Nothing is charged again unless you choose to.' },
   { icon: ReceiptText, title: 'Receipt every time', text: 'Every payment shows up in My plan with a printable receipt.' },
 ]
 
-const FAQ = [
+const faq = (upi) => [
   {
     q: 'What happens when my plan ends?',
     a: 'You go back to the Free plan. Your progress, saved resources, quiz history and points all stay. Buy again whenever you need it.',
@@ -31,7 +38,9 @@ const FAQ = [
   },
   {
     q: 'Money was taken but my plan is not active. What now?',
-    a: 'Plans usually start within a few seconds. If yours has not, send us a message from the Contact page with the payment ID from your bank or UPI app, and we will sort it out.',
+    a: upi
+      ? 'An admin checks every UPI payment before the plan starts. Make sure you entered the UTR number: choose the same plan again to enter it, and look in My plan for the status. If it still does not start, send us the UTR from the Contact page.'
+      : 'Plans usually start within a few seconds. If yours has not, send us a message from the Contact page with the payment ID from your bank or UPI app, and we will sort it out.',
   },
   {
     q: 'Do teachers need a plan?',
@@ -111,11 +120,13 @@ function PlanCard({ plan, current, user, busy, onBuy, paymentsEnabled, isStaff }
 export default function Pricing() {
   useTitle('Pricing')
   const { user, isStaff, isAdmin, setUser } = useAuth()
-  const { paymentsEnabled, loaded } = useConfig()
+  const { paymentsEnabled, paymentMode, loaded } = useConfig()
+  const upi = paymentMode === 'upi'
   const toast = useToast()
   const navigate = useNavigate()
   const { data: plans, loading, error, reload } = useApi('/plans')
   const [busy, setBusy] = useState(null)
+  const [upiOrder, setUpiOrder] = useState(null)
   const current = userTier(user)
 
   async function onBuy(plan) {
@@ -125,11 +136,16 @@ export default function Pricing() {
     }
     if (current !== 'free' && current !== plan.key) {
       const left = user.plan?.expiresAt ? ` (${PLAN_LABELS[current]} until ${formatDate(user.plan.expiresAt)})` : ''
-      if (!window.confirm(`${plan.name} starts today and replaces your current plan${left}. Continue?`)) return
+      if (!window.confirm(`${plan.name} starts ${upi ? 'as soon as we have checked your payment' : 'today'} and replaces your current plan${left}. Continue?`)) return
     }
     setBusy(plan.key)
     try {
-      const result = await buyPlan(plan.key)
+      const order = await createOrder(plan.key)
+      if (order.mode === 'upi') {
+        setUpiOrder(order)
+        return
+      }
+      const result = await payWithRazorpay(order)
       if (result) {
         setUser(result.user)
         toast.success(`Payment successful. ${plan.name} is active until ${formatDate(result.user.plan.expiresAt)}.`)
@@ -149,7 +165,7 @@ export default function Pricing() {
         tone="orange"
         eyebrow="Pricing"
         title="Simple plans for every student"
-        subtitle="Start free. Upgrade when exams come close. Pay once with UPI, card or netbanking; no auto-renewal."
+        subtitle="Start free. Upgrade when exams come close. Pay once, no auto-renewal."
       />
 
       {user && current !== 'free' && !isStaff && (
@@ -168,8 +184,10 @@ export default function Pricing() {
       )}
       {loaded && !paymentsEnabled && isAdmin && (
         <div className="alert alert-warning">
-          Online payments are off. Add <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> to <code>server/.env</code> and restart the
-          server. Test keys are free at dashboard.razorpay.com (Settings, API Keys).
+          <div>
+            Online payments are off. To take UPI payments, add your UPI ID as <code>UPI_ID</code> to <code>server/.env</code> and restart the server.
+            Or use Razorpay with <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code>.
+          </div>
         </div>
       )}
 
@@ -196,7 +214,7 @@ export default function Pricing() {
       )}
 
       <section className="trust-row" aria-label="About payments">
-        {TRUST.map(({ icon: Icon, title, text }) => (
+        {[...(upi ? TRUST_UPI : TRUST_RAZORPAY), ...TRUST].map(({ icon: Icon, title, text }) => (
           <div key={title} className="trust-item">
             <Icon size={22} />
             <div>
@@ -209,13 +227,15 @@ export default function Pricing() {
 
       <section className="faq">
         <h2 className="section-title">Questions about plans</h2>
-        {FAQ.map(({ q, a }) => (
+        {faq(upi).map(({ q, a }) => (
           <details key={q} className="card faq-item">
             <summary>{q}</summary>
             <p>{a}</p>
           </details>
         ))}
       </section>
+
+      {upiOrder && <UpiPaymentModal order={upiOrder} onClose={() => setUpiOrder(null)} onFinish={() => navigate('/billing')} />}
     </>
   )
 }

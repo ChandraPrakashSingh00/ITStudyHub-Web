@@ -3,12 +3,17 @@
 // and needs RAZORPAY_WEBHOOK_SECRET. Docs: https://razorpay.com/docs/payments/server-integration/
 import crypto from 'node:crypto';
 import ApiError from '../utils/ApiError.js';
+import { upiEnabled } from './upi.js';
 
 const API_URL = () => process.env.RAZORPAY_API_URL || 'https://api.razorpay.com/v1';
 
 export const paymentsEnabled = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 export const webhookEnabled = () => Boolean(process.env.RAZORPAY_WEBHOOK_SECRET);
 export const paymentKeyId = () => process.env.RAZORPAY_KEY_ID;
+
+// How students pay: 'upi' (our own UPI ID, checked by an admin), 'razorpay', or null when neither is set up.
+// UPI_ID wins when both are set.
+export const paymentMode = () => (upiEnabled() ? 'upi' : paymentsEnabled() ? 'razorpay' : null);
 
 async function razorpay(method, path, body) {
   const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');

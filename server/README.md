@@ -74,7 +74,8 @@ All of these are off until you fill in their keys in `.env` (see `.env.example`)
 | Password reset + email verification | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | the email (with its link) is printed in the server console |
 | Google sign-in | `GOOGLE_CLIENT_ID` | the Google button is hidden, `/api/auth/google` returns 503 |
 | AI helper | `ANTHROPIC_API_KEY`, or `AI_ENABLED=true` after `ant auth login`; `ANTHROPIC_MODEL` (default `claude-opus-5-5`), `AI_RATE_LIMIT` (per user per hour, default 20; Premium students get 3x) | AI buttons are hidden, AI routes return 503 |
-| Online payments | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; `RAZORPAY_WEBHOOK_SECRET` for the webhook | buy buttons are disabled, `POST /api/payments/order` returns 503, the webhook returns 400; plans given by an admin still work |
+| Direct UPI payments | `UPI_ID` (e.g. `name@okhdfcbank`), `UPI_NAME` (default ITStudyHub) | Razorpay is used if its keys are set |
+| Razorpay payments (used when `UPI_ID` is empty) | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; `RAZORPAY_WEBHOOK_SECRET` for the webhook | without `UPI_ID` too, buy buttons are disabled and `POST /api/payments/order` returns 503; plans given by an admin still work |
 
 `CONTACT_RATE_LIMIT` sets how many contact-form messages one IP can send per hour (default 5).
 
@@ -112,9 +113,17 @@ Resources, quizzes and interview questions have `access: "free" | "pro" | "premi
 
 402 errors say which plan is needed, e.g. `{ "message": "This quiz is part of the Pro plan. Upgrade to unlock it." }`.
 
+### Payment flow (direct UPI)
+
+Used when `UPI_ID` is set. Nothing tells the server that the money arrived, so an admin checks every payment.
+
+1. `POST /api/payments/order { plan }` returns `{ mode: "upi", orderId, amount, currency, plan, upi: { id, name, note, link } }`. The client shows `link` (`upi://pay?...`) as a QR code. Asking again for the same plan returns the same order until a UTR is sent in.
+2. The student pays and sends the 12-digit UTR: `POST /api/payments/upi { orderId, utr }`. The payment becomes `pending` and the admins get a notification. A UTR works once, and a student can have one pending payment at a time (409).
+3. An admin looks for the UTR (or the note, e.g. `ITSH4F9A21BC`) in the bank account and checks the amount, then `PATCH /api/admin/payments/:id { action: "approve" | "reject", reason? }`. Approving starts the plan; rejecting marks the payment failed and frees the UTR. The student is notified either way.
+
 ### Payment flow (Razorpay)
 
-1. `POST /api/payments/order { plan }`: the server creates a Razorpay order with the plan's price (the client never sends an amount) and returns `{ keyId, orderId, amount, currency, plan, prefill }`.
+1. `POST /api/payments/order { plan }`: the server creates a Razorpay order with the plan's price (the client never sends an amount) and returns `{ mode: "razorpay", keyId, orderId, amount, currency, plan, prefill }`.
 2. The client opens Razorpay Checkout with these values.
 3. `POST /api/payments/verify { orderId, paymentId, signature }`: the server checks the HMAC-SHA256 signature of `orderId|paymentId` with the key secret, marks the payment paid and starts the plan. Calling it twice is safe.
 4. The webhook (`payment.captured` / `order.paid`, signature checked with `RAZORPAY_WEBHOOK_SECRET`, amount checked against the order) does the same, so a plan starts even if the browser closes. Whichever arrives first wins; the other changes nothing.
@@ -268,7 +277,8 @@ Deleting a doubt or answer closes its open reports.
 | GET | `/users` | admin | `?search=&role=` paginated |
 | PATCH | `/users/:id/role` | admin | `{ role: "student" \| "teacher" \| "admin" }` (not your own) |
 | PATCH | `/users/:id/plan` | admin | `{ plan: "free" \| "pro" \| "premium", days?: 1-730 }` gives a student a plan by hand (recorded as a manual payment of ₹0); `free` ends the current plan |
-| GET | `/payments` | admin | `?status=paid\|failed\|created&search=` paginated, plus `summary: { revenue, revenueLast30Days, paidCount, subscribers: { pro, premium } }` (amounts in paise) |
+| GET | `/payments` | admin | `?status=pending\|paid\|failed\|created&search=` paginated, plus `summary: { revenue, revenueLast30Days, paidCount, pendingCount, subscribers: { pro, premium } }` (amounts in paise) |
+| PATCH | `/payments/:id` | admin | `{ action: "approve" \| "reject", reason? }` for a pending direct UPI payment; 409 if it was already reviewed or the student has a higher plan |
 | DELETE | `/users/:id` | admin | removes account, progress, attempts, bookmarks, notifications and reports (not yourself) |
 
 ### Interview questions `/api/interview`
@@ -305,10 +315,11 @@ The website no longer shows the blog (no pages, links or admin tab). The API and
 ### Payments `/api/payments`
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| POST | `/order` | user | `{ plan: "pro" \| "premium" }`, 20 per hour; 503 without Razorpay keys, 400 for staff or the Free plan, 409 for a lower plan than the active one |
-| POST | `/verify` | user | `{ orderId, paymentId, signature }` -> `{ payment, user }` |
+| POST | `/order` | user | `{ plan: "pro" \| "premium" }`, 20 per hour; 503 when no payment method is set up, 400 for staff or the Free plan, 409 for a lower plan than the active one |
+| POST | `/verify` | user | Razorpay: `{ orderId, paymentId, signature }` -> `{ payment, user }` |
+| POST | `/upi` | user | direct UPI: `{ orderId, utr }` -> the payment, now `pending` |
 | POST | `/failed` | user | `{ orderId, reason? }` records a failed attempt |
-| GET | `/mine` | user | your paid and failed payments, newest first |
+| GET | `/mine` | user | your pending, paid and failed payments, newest first |
 | POST | `/webhook` | Razorpay | needs the `X-Razorpay-Signature` header |
 
 ### Site

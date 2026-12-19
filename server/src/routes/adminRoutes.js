@@ -7,7 +7,7 @@ import {
   updateUserRole,
   deleteUser,
 } from '../controllers/adminController.js';
-import { listPayments, grantPlan } from '../controllers/paymentController.js';
+import { listPayments, reviewPayment, grantPlan } from '../controllers/paymentController.js';
 
 const router = Router();
 
@@ -19,5 +19,6 @@ router.patch('/users/:id/role', adminOnly, updateUserRole);
 router.delete('/users/:id', adminOnly, deleteUser);
 router.patch('/users/:id/plan', adminOnly, grantPlan);
 router.get('/payments', adminOnly, listPayments);
+router.patch('/payments/:id', adminOnly, reviewPayment);
 
 export default router;

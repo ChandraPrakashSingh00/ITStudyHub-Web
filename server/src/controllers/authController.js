@@ -5,7 +5,7 @@ import ApiError from '../utils/ApiError.js';
 import { pick } from '../utils/helpers.js';
 import { sendMail, appUrl, emailEnabled } from '../utils/mailer.js';
 import { aiEnabled } from '../services/ai.js';
-import { paymentsEnabled } from '../services/payments.js';
+import { paymentMode } from '../services/payments.js';
 
 function signToken(user) {
   return jwt.sign({ id: user._id.toString() }, process.env.JWT_SECRET, {
@@ -38,7 +38,8 @@ export function getConfig(req, res) {
     googleClientId: process.env.GOOGLE_CLIENT_ID || null,
     emailEnabled: emailEnabled(),
     aiEnabled: aiEnabled(),
-    paymentsEnabled: paymentsEnabled(),
+    paymentsEnabled: Boolean(paymentMode()),
+    paymentMode: paymentMode(), // 'upi', 'razorpay' or null
   });
 }
 

@@ -31,6 +31,15 @@ export async function notifyStaff(data) {
   );
 }
 
+// For things teachers cannot open, like payments
+export async function notifyAdmins(data) {
+  const admins = await User.find({ role: 'admin' }).select('_id').lean();
+  await notify(
+    admins.map((u) => u._id),
+    data
+  );
+}
+
 export async function notifyEveryone(data) {
   const users = await User.find().select('_id').lean();
   await notify(

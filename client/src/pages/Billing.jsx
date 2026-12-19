@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { CreditCard, Printer, ReceiptText, ArrowRight, Check } from 'lucide-react'
+import { CreditCard, Printer, ReceiptText, ArrowRight, Check, Clock } from 'lucide-react'
+import { api } from '../api/client'
 import { useApi } from '../hooks/useApi'
 import { useAuth } from '../hooks/useAuth'
 import { useTitle } from '../hooks/useTitle'
@@ -23,7 +24,7 @@ function Receipt({ payment, user, onClose }) {
     ['Plan', `${payment.planName ?? PLAN_LABELS[payment.plan]}, ${payment.durationDays} days`],
     payment.startsAt && ['Valid', `${formatDate(payment.startsAt)} to ${formatDate(payment.expiresAt)}`],
     ['Paid with', METHOD_LABELS[payment.method] ?? payment.method ?? 'Razorpay'],
-    payment.paymentId && ['Payment ID', payment.paymentId],
+    payment.paymentId && [payment.utr ? 'UTR' : 'Payment ID', payment.paymentId],
     !payment.orderId.startsWith('manual_') && ['Order ID', payment.orderId],
   ].filter(Boolean)
 
@@ -65,13 +66,19 @@ function Receipt({ payment, user, onClose }) {
 
 export default function Billing() {
   useTitle('My plan')
-  const { user, isStaff } = useAuth()
+  const { user, isStaff, setUser } = useAuth()
   const { data: payments, loading, error, reload } = useApi('/payments/mine')
   const { data: plans } = useApi('/plans')
   const [receipt, setReceipt] = useState(null)
   const tier = userTier(user)
   const plan = plans?.find((p) => p.key === tier)
   const left = daysLeft(user.plan?.expiresAt)
+  const waiting = payments?.find((p) => p.status === 'pending')
+
+  // An admin may have approved a UPI payment since this page was opened, so get the current plan
+  useEffect(() => {
+    api.get('/auth/me').then(setUser, () => {})
+  }, [setUser])
 
   return (
     <>
@@ -114,6 +121,16 @@ export default function Billing() {
         </div>
       </div>
 
+      {waiting && (
+        <div className="alert alert-info mt-4" role="status">
+          <Clock size={18} />
+          <div>
+            We are checking your UPI payment of {formatPaise(waiting.amount)} for {waiting.planName} (UTR {waiting.paymentId}). You will get a
+            notification when your plan starts.
+          </div>
+        </div>
+      )}
+
       <h2 className="section-title mt-4 mb-3">Payment history</h2>
       <ErrorMessage error={error} onRetry={reload} />
       {loading ? (
@@ -149,10 +166,13 @@ export default function Billing() {
                     <td>
                       {p.status === 'paid' ? (
                         <span className="badge badge-success">Paid</span>
+                      ) : p.status === 'pending' ? (
+                        <span className="badge badge-warning">Being checked</span>
                       ) : (
-                        <span className="badge badge-danger" title={p.error}>
-                          Failed
-                        </span>
+                        <>
+                          <span className="badge badge-danger">Failed</span>
+                          {p.error && <div className="xs muted">{p.error}</div>}
+                        </>
                       )}
                     </td>
                     <td>

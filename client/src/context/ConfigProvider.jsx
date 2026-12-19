@@ -11,6 +11,7 @@ export default function ConfigProvider({ children }) {
       emailEnabled: Boolean(data?.emailEnabled),
       aiEnabled: Boolean(data?.aiEnabled),
       paymentsEnabled: Boolean(data?.paymentsEnabled),
+      paymentMode: data?.paymentMode ?? null, // 'upi', 'razorpay' or null
       loaded: Boolean(data),
     }),
     [data]

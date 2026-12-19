@@ -3419,6 +3419,24 @@ button.option:hover:not(:disabled) { border-color: var(--primary-100); backgroun
 .receipt dd { margin: 0; word-break: break-word; }
 .receipt-total { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 1.05rem; }
 
+/* Direct UPI payment window */
+.upi-pay { display: grid; justify-items: center; gap: 12px; margin-bottom: 20px; text-align: center; }
+.upi-amount strong { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.2; }
+.upi-amount span { color: var(--muted); font-size: 0.9rem; }
+.upi-qr { padding: 6px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; line-height: 0; } /* white in dark mode too, or apps cannot scan it */
+.upi-open-app { display: none; }
+.upi-details { width: 100%; display: grid; gap: 4px; margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); text-align: left; font-size: 0.9rem; }
+.upi-details > div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; min-height: 32px; }
+.upi-details dt { color: var(--muted); }
+.upi-details dd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-weight: 600; word-break: break-all; }
+.upi-sent { display: grid; justify-items: center; gap: 10px; padding-block: 32px; text-align: center; }
+.upi-sent svg { color: var(--success); }
+.upi-sent p { max-width: 420px; color: var(--text-2); }
+/* Only phones and tablets have UPI apps */
+@media (hover: none) and (pointer: coarse) {
+  .upi-open-app { display: inline-flex; }
+}
+
 .admin-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
 
 @media (max-width: 960px) {
